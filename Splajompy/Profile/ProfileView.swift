@@ -39,11 +39,6 @@ struct ProfileView: View {
           profile(user: user, feedState: feedState, proxy: proxy)
         }
       }
-      .modify {
-        if #available(iOS 26, macOS 26, *) {
-          $0.scrollEdgeEffectStyle(.hard, for: .top)
-        }
-      }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .overlay {
         switch viewModel.profileState {
@@ -69,13 +64,15 @@ struct ProfileView: View {
           await viewModel.loadProfileAndPosts()
         }.value
 
-        NotificationCenter.default.post(name: .userDidRefreshFeed, object: nil)
+        NotificationCenter.default.post(
+          name: .userDidRefreshFeed,
+          object: nil
+        )
       }
     }
     .pageTitle(
       "@" + self.username,
-      placement: .leading,
-      font: isProfileTab ? SFont.title : SFont.sized(to: .headline, weight: .prominent),
+      placement: .center
     )
     .toolbar {
       if !isProfileSelf {
@@ -331,7 +328,7 @@ struct ProfileView: View {
   NavigationStack {
     ProfileView(
       userId: 1,
-      username: "wesley",
+      username: "wesley123412341234123412341234123412341234",
       postManager: postManager,
       isProfileTab: true,
       viewModel: ProfileView.ViewModel(

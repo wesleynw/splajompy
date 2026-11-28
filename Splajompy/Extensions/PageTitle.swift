@@ -32,7 +32,7 @@ struct PageTitle: ViewModifier {
         ) {
           Text(title)
             .font(font)
-            .fixedSize()
+            .minimumScaleFactor(0.85)
         }
         .hideSharedBackgroundIfAvailable()
       }
