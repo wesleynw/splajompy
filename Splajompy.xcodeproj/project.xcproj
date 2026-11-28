@@ -15,25 +15,19 @@
       "kind": "remote",
       "repository": "https://github.com/kean/Nuke",
       "version": {
-        "up-to-next-major-version": "13.0.0",
-      },
-    }, {
-      "kind": "remote",
-      "repository": "https://github.com/open-telemetry/opentelemetry-swift-core.git",
-      "version": {
-        "up-to-next-major-version": "2.5.0",
+        "up-to-next-major-version": "14.0.0",
       },
     }, {
       "kind": "remote",
       "repository": "https://github.com/open-telemetry/opentelemetry-swift",
       "version": {
-        "up-to-next-major-version": "2.3.0",
+        "up-to-next-major-version": "3.0.0",
       },
     }, {
       "kind": "remote",
       "repository": "https://github.com/PostHog/posthog-ios.git",
       "version": {
-        "up-to-next-major-version": "3.89.0",
+        "up-to-next-major-version": "4.0.0",
       },
     },
   ],
@@ -153,14 +147,6 @@
           "product-name": "URLSessionInstrumentation",
           "build-phase": { "build-phase": "frameworks" },
         }, {
-          "package": "opentelemetry-swift-core",
-          "product-name": "OpenTelemetryApi",
-          "build-phase": { "build-phase": "frameworks" },
-        }, {
-          "package": "opentelemetry-swift-core",
-          "product-name": "OpenTelemetrySdk",
-          "build-phase": { "build-phase": "frameworks" },
-        }, {
           "package": "posthog-ios",
           "product-name": "PostHog",
           "build-phase": { "build-phase": "frameworks" },
@@ -194,6 +180,7 @@
         "INFOPLIST_KEY_CFBundleDisplayName": "Splajompy",
         "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.social-networking",
+        "INFOPLIST_KEY_NSLocalNetworkUsageDescription": "Connect to an API server on your local network.",
         "INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription": "Save images from posts.",
         "INFOPLIST_KEY_NSPhotoLibraryUsageDescription": "Save images from posts.",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",

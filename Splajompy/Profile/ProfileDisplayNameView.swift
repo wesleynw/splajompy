@@ -162,25 +162,31 @@ struct ProfileDisplayNameView: View {
           .lineLimit(1)
       } else {
         Text(name)
-          .font(isLargeTitle ? .title2 : .body)
           .fontWeight(.black)
           .lineLimit(1)
       }
 
       if isShowingUsername {
         Text("@" + user.username)
-          .font(isLargeTitle ? .subheadline : .footnote)
           .foregroundStyle(.secondary)
-          .fontWeight(.black)
           .lineLimit(1)
+          .font(
+            isLargeTitle
+              ? SFont.sized(to: .title2, weight: .bold)
+              : SFont.sized(to: .title3, weight: .bold)
+          )
       }
     } else if isShowingUsername {
       Text("@" + user.username)
-        .font(isLargeTitle ? .title2 : .body)
         .foregroundStyle(.secondary)
-        .fontWeight(.black)
         .lineLimit(1)
+        .font(
+          isLargeTitle
+            ? SFont.sized(to: .title2, weight: .bold)
+            : SFont.sized(to: .title3, weight: .bold)
+        )
     }
+
   }
 }
 

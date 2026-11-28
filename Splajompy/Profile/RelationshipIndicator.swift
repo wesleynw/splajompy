@@ -13,13 +13,12 @@ struct RelationshipIndicator: View {
 
           VStack(alignment: .leading, spacing: 4) {
             Text(mutualFriendsTitle)
-              .font(.subheadline)
-              .fontWeight(.medium)
+              .font(SFont.sized(to: .body, weight: .bold))
               .foregroundStyle(.primary)
               .lineLimit(2)
 
             Text(formatMutualFriends(user.mutuals))
-              .font(.footnote)
+              .font(SFont.sized(to: .body, weight: .body))
               .foregroundStyle(.secondary)
           }
 
@@ -49,7 +48,7 @@ struct RelationshipIndicator: View {
     } else if mutuals.count == 3 {
       return "@\(mutuals[0]), @\(mutuals[1]), and @\(mutuals[2])"
     } else {
-      return "@\(mutuals[0]), @\(mutuals[1]) and \(mutuals.count - 2) others"
+      return "@\(mutuals[0]), @\(mutuals[1]), and \(mutuals.count - 2) others"
     }
   }
 }
