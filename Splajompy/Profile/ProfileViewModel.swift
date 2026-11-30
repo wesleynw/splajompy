@@ -1,13 +1,6 @@
 import PostHog
 import SwiftUI
 
-enum ProfileState {
-  case idle
-  case loading
-  case loaded(DetailedUser, FeedState)
-  case failed(String)
-}
-
 extension ProfileView {
   @MainActor @Observable class ViewModel {
     private let userId: Int
@@ -16,12 +9,11 @@ extension ProfileView {
     private let fetchLimit = 10
     var postManager: PostStore
 
-    var profileState: ProfileState = .idle
+    var feedState: FeedState = .idle
     var updateError: String?
     var isLoading: Bool = false
     var isLoadingFollowButton: Bool = false
     var isLoadingBlockButton: Bool = false
-    var isLoadingMuteButton: Bool = false
     var canLoadMorePosts: Bool = true
     var isLoadingMorePosts: Bool = false
 
@@ -36,12 +28,6 @@ extension ProfileView {
     }
 
     func loadProfileAndPosts(reset: Bool = false) async {
-      // if profile or posts are already loaded, don't reset to loading state when updating
-      if reset {
-        profileState = .loading
-      }
-
-      async let profileResult = profileService.getProfile(userId: userId)
       async let postsResult = postManager.loadFeed(
         feedType: .profile,
         userId: userId,
@@ -49,33 +35,19 @@ extension ProfileView {
         limit: fetchLimit
       )
 
-      let profile = await profileResult
       let posts = await postsResult
 
-      switch (profile, posts) {
-      case (.success(let user), .success(let fetchedPosts)):
+      switch posts {
+      case .success(let fetchedPosts):
         lastPostTimestamp = fetchedPosts.last?.post.createdAt
         canLoadMorePosts = fetchedPosts.count >= fetchLimit
-        profileState = .loaded(user, .loaded(fetchedPosts))
-
-      case (.success(let user), .failure(let error)):
-        profileState = .loaded(user, .failed(error))
-
-      case (.failure(let error), _):
-        profileState = .failed(error.localizedDescription)
+        feedState = .loaded(fetchedPosts)
+      case .failure(let error):
+        feedState = .failed(error)
       }
     }
 
     func loadPosts(reset: Bool = false) async {
-      guard case .loaded(let user, let currentFeedState) = profileState else {
-        return
-      }
-
-      if reset {
-        lastPostTimestamp = nil
-        profileState = .loaded(user, .loading)
-      }
-
       defer {
         isLoadingMorePosts = false
       }
@@ -90,7 +62,7 @@ extension ProfileView {
       switch result {
       case .success(let fetchedPosts):
         let existing: [ObservablePost] = {
-          if case .loaded(let existingPosts) = currentFeedState {
+          if case .loaded(let existingPosts) = feedState {
             return existingPosts
           }
           return []
@@ -99,9 +71,9 @@ extension ProfileView {
         let merged = reset ? fetchedPosts : existing + fetchedPosts
         lastPostTimestamp = fetchedPosts.last?.post.createdAt
         canLoadMorePosts = fetchedPosts.count >= fetchLimit
-        profileState = .loaded(user, .loaded(merged))
+        feedState = .loaded(merged)
       case .failure(let error):
-        profileState = .loaded(user, .failed(error))
+        feedState = .failed(error)
       }
     }
 
@@ -112,13 +84,11 @@ extension ProfileView {
     }
 
     func deletePost(on post: ObservablePost) {
-      guard case .loaded(let user, let feedState) = profileState,
-        case .loaded(let currentPosts) = feedState
-      else { return }
+      guard case .loaded(let currentPosts) = feedState else { return }
 
       let updated = currentPosts.filter { $0.id != post.id }
       withAnimation {
-        profileState = .loaded(user, .loaded(updated))
+        feedState = .loaded(updated)
       }
 
       PostHogSDK.shared.capture("post_deleted")
@@ -145,110 +115,8 @@ extension ProfileView {
       }
     }
 
-    func updateProfile(
-      name: String,
-      bio: String,
-      displayProperties: UserDisplayProperties
-    ) async {
-      guard case .loaded(let user, let feedState) = profileState else { return }
-
-      let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-      let trimmedBio = bio.trimmingCharacters(in: .whitespacesAndNewlines)
-
-      isLoading = true
-      defer { isLoading = false }
-
-      let result = await profileService.updateProfile(
-        name: trimmedName,
-        bio: trimmedBio,
-        displayProperties: displayProperties
-      )
-
-      switch result {
-      case .success:
-        var updatedUser = user
-        updatedUser.name = trimmedName
-        updatedUser.bio = trimmedBio
-        updatedUser.displayProperties = displayProperties
-        profileState = .loaded(updatedUser, feedState)
-
-      case .failure(let error):
-        updateError = error.localizedDescription
-      }
-    }
-
-    func toggleFollowing() {
-      guard case .loaded(let profile, let feedState) = profileState else {
-        return
-      }
-      Task {
-        isLoadingFollowButton = true
-        let result = await profileService.toggleFollowing(
-          userId: userId,
-          isFollowing: profile.isFollowing
-        )
-        switch result {
-        case .success(_):
-          PostHogSDK.shared.capture(
-            profile.isFollowing ? "user_unfollowed" : "user_followed"
-          )
-          var updatedProfile = profile
-          updatedProfile.isFollowing.toggle()
-          profileState = .loaded(updatedProfile, feedState)
-        case .failure(let error):
-          profileState = .failed(error.localizedDescription)
-        }
-        isLoadingFollowButton = false
-      }
-    }
-
-    func toggleBlocking() {
-      guard case .loaded(let profile, let feedState) = profileState else {
-        return
-      }
-      Task {
-        isLoadingBlockButton = true
-        let result = await profileService.toggleBlocking(
-          userId: userId,
-          isBlocking: profile.isBlocking
-        )
-        switch result {
-        case .success(_):
-          var updatedProfile = profile
-          updatedProfile.isBlocking.toggle()
-          updatedProfile.isFollower = false
-          profileState = .loaded(updatedProfile, feedState)
-        case .failure(let error):
-          profileState = .failed(error.localizedDescription)
-        }
-        isLoadingBlockButton = false
-      }
-    }
-
-    func toggleMuting() {
-      guard case .loaded(let profile, let feedState) = profileState else {
-        return
-      }
-      Task {
-        isLoadingMuteButton = true
-        let result = await profileService.toggleMuting(
-          userId: userId,
-          isMuting: profile.isMuting
-        )
-        switch result {
-        case .success(_):
-          var updatedProfile = profile
-          updatedProfile.isMuting.toggle()
-          profileState = .loaded(updatedProfile, feedState)
-        case .failure(let error):
-          profileState = .failed(error.localizedDescription)
-        }
-        isLoadingMuteButton = false
-      }
-    }
-
     func handlePostAppear(at index: Int, totalCount: Int) {
-      guard case .loaded(_, _) = profileState,
+      guard case .loaded(_) = feedState,
         index >= totalCount - 3,
         canLoadMorePosts,
         !isLoadingMorePosts
@@ -262,9 +130,7 @@ extension ProfileView {
     }
 
     func reorderPostsForPin(pinningPost: ObservablePost) {
-      guard case .loaded(let user, let feedState) = profileState,
-        case .loaded(var currentPosts) = feedState
-      else { return }
+      guard case .loaded(var currentPosts) = feedState else { return }
 
       // if the top post is being unpinned, move it to its chronological placement
       if let previousPinnedPost = currentPosts.first,
@@ -277,15 +143,13 @@ extension ProfileView {
       currentPosts.removeAll { $0.id == pinningPost.id }
       currentPosts.insert(pinningPost, at: 0)
 
-      profileState = .loaded(user, .loaded(currentPosts))
+      feedState = .loaded(currentPosts)
     }
 
     private func repositionPostChronologically(
       _ post: ObservablePost,
     ) {
-      guard case .loaded(let user, let feedState) = profileState,
-        case .loaded(var currentPosts) = feedState
-      else { return }
+      guard case .loaded(var currentPosts) = feedState else { return }
 
       if let insertIndex = currentPosts.firstIndex(where: {
         $0.post.createdAt < post.post.createdAt
@@ -294,7 +158,7 @@ extension ProfileView {
         currentPosts.insert(post, at: insertIndex)
       }
 
-      profileState = .loaded(user, .loaded(currentPosts))
+      feedState = .loaded(currentPosts)
     }
   }
 }

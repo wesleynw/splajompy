@@ -29,7 +29,7 @@ struct PublicUser: Decodable, Identifiable, Equatable {
     createdAt: Date,
     name: String?,
     isVerified: Bool,
-    displayProperties: UserDisplayProperties,
+    displayProperties: UserDisplayProperties?,
     isFriend: Bool? = nil
   ) {
     self.userId = userId
@@ -41,7 +41,7 @@ struct PublicUser: Decodable, Identifiable, Equatable {
     self.isFriend = isFriend
   }
 
-  init(from detailedUser: DetailedUser) {
+  init(from detailedUser: UserDTO) {
     self.userId = detailedUser.userId
     self.username = detailedUser.username
     self.createdAt = detailedUser.createdAt
@@ -50,29 +50,21 @@ struct PublicUser: Decodable, Identifiable, Equatable {
     self.displayProperties = detailedUser.displayProperties
     self.isFriend = detailedUser.isFriend
   }
-}
 
-struct DetailedUser: Decodable, Identifiable {
-  let userId: Int
-  let username: String
-  let createdAt: Date
-  var name: String?
-  var bio: String
-  var isFollower: Bool
-  var isFollowing: Bool
-  var isBlocking: Bool
-  var isMuting: Bool
-  var isFriend: Bool
-  let mutuals: [String]
-  let mutualCount: Int
-  let isVerified: Bool
-  var displayProperties: UserDisplayProperties
-
-  var id: Int { userId }
+  init(from user: User) {
+    self.init(
+      userId: user.id,
+      username: user.username,
+      createdAt: user.createdAt,
+      name: user.name,
+      isVerified: user.isVerified,
+      displayProperties: user.displayProperties
+    )
+  }
 }
 
 struct PaginatedUserList: Decodable, Sendable {
-  let users: [DetailedUser]
+  let users: [UserDTO]
   let nextCursor: Date?
 }
 

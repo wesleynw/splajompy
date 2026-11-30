@@ -3,13 +3,13 @@ import Foundation
 final class MockUserRepository: @unchecked Sendable {
   static let shared = MockUserRepository()
 
-  var users: [Int: DetailedUser]
+  var users: [Int: UserDTO]
 
   init() {
     let baseDate = Date()
 
     self.users = [
-      1: DetailedUser(
+      1: UserDTO(
         userId: 1,
         username: "wesleynw",
         createdAt: baseDate.addingTimeInterval(-31_536_000),
@@ -29,7 +29,7 @@ final class MockUserRepository: @unchecked Sendable {
         isVerified: true,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
-      6: DetailedUser(
+      6: UserDTO(
         userId: 6,
         username: "wesley",
         createdAt: baseDate.addingTimeInterval(-25_920_000),
@@ -46,7 +46,7 @@ final class MockUserRepository: @unchecked Sendable {
         isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
-      25: DetailedUser(
+      25: UserDTO(
         userId: 25,
         username: "joel",
         createdAt: baseDate.addingTimeInterval(-20_736_000),
@@ -62,7 +62,7 @@ final class MockUserRepository: @unchecked Sendable {
         isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
-      120: DetailedUser(
+      120: UserDTO(
         userId: 120,
         username: "realsophie",
         createdAt: baseDate.addingTimeInterval(-18_144_000),
@@ -79,7 +79,7 @@ final class MockUserRepository: @unchecked Sendable {
         isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
-      103: DetailedUser(
+      103: UserDTO(
         userId: 103,
         username: "splazackly",
         createdAt: baseDate.addingTimeInterval(-15_552_000),
@@ -96,7 +96,7 @@ final class MockUserRepository: @unchecked Sendable {
         isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
-      112: DetailedUser(
+      112: UserDTO(
         userId: 112,
         username: "giuseppe",
         createdAt: baseDate.addingTimeInterval(-12_960_000),
@@ -113,7 +113,7 @@ final class MockUserRepository: @unchecked Sendable {
         isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
-      97: DetailedUser(
+      97: UserDTO(
         userId: 97,
         username: "elena",
         createdAt: baseDate.addingTimeInterval(-10_368_000),
@@ -130,7 +130,7 @@ final class MockUserRepository: @unchecked Sendable {
         isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
-      113: DetailedUser(
+      113: UserDTO(
         userId: 113,
         username: "pari",
         createdAt: baseDate.addingTimeInterval(-7_776_000),
@@ -163,9 +163,9 @@ struct MockProfileService: ProfileServiceProtocol {
     return .success(PaginatedUserList(users: [], nextCursor: nil))
   }
 
-  private let store = MockUserRepository.shared
+  private static let store = MockUserRepository.shared
 
-  func getProfile(userId: Int) async -> Result<DetailedUser, Error> {
+  static func getProfile(userId: Int) async -> Result<UserDTO, Error> {
     try? await Task.sleep(nanoseconds: 500_000_000)
     if let user = store.users[userId] {
       return .success(user)
@@ -205,7 +205,7 @@ struct MockProfileService: ProfileServiceProtocol {
     ])
   }
 
-  func updateProfile(
+  static func updateProfile(
     name: String,
     bio: String,
     displayProperties: UserDisplayProperties
@@ -216,33 +216,33 @@ struct MockProfileService: ProfileServiceProtocol {
     return .success(())
   }
 
-  func toggleFollowing(userId: Int, isFollowing: Bool) async -> Result<Void, Error> {
+  static func toggleFollowing(userId: Int, isFollowing: Bool) async -> Result<Void, Error> {
     try? await Task.sleep(nanoseconds: 300_000_000)
-    if var user = store.users[userId] {
+    if var user = MockProfileService.store.users[userId] {
       user.isFollowing = isFollowing
-      store.users[userId] = user
+      MockProfileService.store.users[userId] = user
       return .success(())
     } else {
       return .failure(APIErrorMessage(message: "User not found"))
     }
   }
 
-  func toggleBlocking(userId: Int, isBlocking: Bool) async -> Result<Void, Error> {
+  static func toggleBlocking(userId: Int, isBlocking: Bool) async -> Result<Void, Error> {
     try? await Task.sleep(nanoseconds: 300_000_000)
-    if var user = store.users[userId] {
+    if var user = MockProfileService.store.users[userId] {
       user.isBlocking = isBlocking
-      store.users[userId] = user
+      MockProfileService.store.users[userId] = user
       return .success(())
     } else {
       return .failure(APIErrorMessage(message: "User not found"))
     }
   }
 
-  func toggleMuting(userId: Int, isMuting: Bool) async -> Result<Void, Error> {
+  static func toggleMuting(userId: Int, isMuting: Bool) async -> Result<Void, Error> {
     try? await Task.sleep(nanoseconds: 300_000_000)
-    if var user = store.users[userId] {
+    if var user = MockProfileService.store.users[userId] {
       user.isMuting = isMuting
-      store.users[userId] = user
+      MockProfileService.store.users[userId] = user
       return .success(())
     } else {
       return .failure(APIErrorMessage(message: "User not found"))
@@ -266,7 +266,7 @@ struct MockProfileService: ProfileServiceProtocol {
   func getMutuals(userId: Int, limit: Int, before: Date?) async -> Result<PaginatedUserList, Error>
   {
     try? await Task.sleep(nanoseconds: 300_000_000)
-    let mutualUsers = Array(store.users.values).filter { $0.isFollower && $0.isFollowing }
+    let mutualUsers = Array(MockProfileService.store.users.values).filter { $0.isFollower && $0.isFollowing }
     return .success(PaginatedUserList(users: mutualUsers, nextCursor: nil))
   }
 

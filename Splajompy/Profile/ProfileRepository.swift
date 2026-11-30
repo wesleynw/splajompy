@@ -7,17 +7,17 @@ struct UpdateProfileRequest: Encodable {
 }
 
 protocol ProfileServiceProtocol: Sendable {
-  func getProfile(userId: Int) async -> Result<DetailedUser, Error>
+  static func getProfile(userId: Int) async -> Result<UserDTO, Error>
   func getUserFromUsernamePrefix(prefix: String) async -> Result<[PublicUser], Error>
-  func updateProfile(
+  static func updateProfile(
     name: String,
     bio: String,
     displayProperties: UserDisplayProperties
   ) async
     -> Result<Void, Error>
-  func toggleFollowing(userId: Int, isFollowing: Bool) async -> Result<Void, Error>
-  func toggleBlocking(userId: Int, isBlocking: Bool) async -> Result<Void, Error>
-  func toggleMuting(userId: Int, isMuting: Bool) async -> Result<Void, Error>
+  static func toggleFollowing(userId: Int, isFollowing: Bool) async -> Result<Void, Error>
+  static func toggleBlocking(userId: Int, isBlocking: Bool) async -> Result<Void, Error>
+  static func toggleMuting(userId: Int, isMuting: Bool) async -> Result<Void, Error>
   func requestFeature(text: String) async -> Result<Void, Error>
 
   /// Fetch users that the given user is following.
@@ -44,7 +44,7 @@ protocol ProfileServiceProtocol: Sendable {
 }
 
 struct ProfileService: ProfileServiceProtocol {
-  func getProfile(userId: Int) async -> Result<DetailedUser, Error> {
+  static func getProfile(userId: Int) async -> Result<UserDTO, Error> {
     return await APIService.performRequest(
       endpoint: "user/\(userId)",
       method: "GET"
@@ -59,7 +59,7 @@ struct ProfileService: ProfileServiceProtocol {
     )
   }
 
-  func updateProfile(
+  static func updateProfile(
     name: String,
     bio: String,
     displayProperties: UserDisplayProperties
@@ -84,7 +84,7 @@ struct ProfileService: ProfileServiceProtocol {
     )
   }
 
-  func toggleFollowing(userId: Int, isFollowing: Bool) async -> Result<Void, Error> {
+  static func toggleFollowing(userId: Int, isFollowing: Bool) async -> Result<Void, Error> {
     let method = isFollowing ? "DELETE" : "POST"
     return await APIService.performRequest(
       endpoint: "follow/\(userId)",
@@ -92,7 +92,7 @@ struct ProfileService: ProfileServiceProtocol {
     )
   }
 
-  func toggleBlocking(userId: Int, isBlocking: Bool) async -> Result<Void, Error> {
+  static func toggleBlocking(userId: Int, isBlocking: Bool) async -> Result<Void, Error> {
     let method = isBlocking ? "DELETE" : "POST"
     return await APIService.performRequest(
       endpoint: "user/\(userId)/block",
@@ -100,7 +100,7 @@ struct ProfileService: ProfileServiceProtocol {
     )
   }
 
-  func toggleMuting(userId: Int, isMuting: Bool) async -> Result<Void, Error> {
+  static func toggleMuting(userId: Int, isMuting: Bool) async -> Result<Void, Error> {
     let method = isMuting ? "DELETE" : "POST"
     return await APIService.performRequest(
       endpoint: "user/\(userId)/mute",

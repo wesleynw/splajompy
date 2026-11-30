@@ -1,11 +1,11 @@
 import SwiftUI
 
 struct RelationshipIndicator: View {
-  let user: DetailedUser
+  let user: User
 
   var body: some View {
     if user.mutualCount > 0 {
-      NavigationLink(value: Route.mutualsList(userId: user.userId)) {
+      NavigationLink(value: Route.mutualsList(userId: user.id)) {
         HStack {
           Image(systemName: "person.3.fill")
             .font(.system(size: 16))
@@ -57,8 +57,8 @@ struct RelationshipIndicator: View {
   NavigationStack {
     VStack(spacing: 16) {
       RelationshipIndicator(
-        user: DetailedUser(
-          userId: 4,
+        user: User(
+          id: 4,
           username: "friend_with_mutuals",
           createdAt: Date(),
           name: "Friend With Mutuals",
@@ -76,8 +76,8 @@ struct RelationshipIndicator: View {
       )
 
       RelationshipIndicator(
-        user: DetailedUser(
-          userId: 4,
+        user: User(
+          id: 4,
           username: "friend_with_mutuals",
           createdAt: Date(),
           name: "Friend With Mutuals",
@@ -95,8 +95,8 @@ struct RelationshipIndicator: View {
       )
 
       RelationshipIndicator(
-        user: DetailedUser(
-          userId: 2,
+        user: User(
+          id: 2,
           username: "mutual_user",
           createdAt: Date(),
           name: "Mutual User",
@@ -114,8 +114,8 @@ struct RelationshipIndicator: View {
       )
 
       RelationshipIndicator(
-        user: DetailedUser(
-          userId: 3,
+        user: User(
+          id: 3,
           username: "no_connection",
           createdAt: Date(),
           name: "No Connection",
@@ -133,8 +133,8 @@ struct RelationshipIndicator: View {
       )
 
       RelationshipIndicator(
-        user: DetailedUser(
-          userId: 3,
+        user: User(
+          id: 3,
           username: "no_connection",
           createdAt: Date(),
           name: "No Connection",

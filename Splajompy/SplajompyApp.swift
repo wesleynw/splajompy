@@ -35,6 +35,7 @@ struct SplajompyApp: App {
     #if os(iOS)
       WindowGroup {
         mainContent
+          .modelContainer(for: [User.self])
       }
     #else
       Window("Splajompy", id: "main") {
