@@ -8,7 +8,7 @@ struct FollowButtonView: View {
 
   var body: some View {
     Button {
-
+      toggleFollowing()
     } label: {
       Text(user.isFollowing ? "Unfollow" : "Follow")
         .font(SFont.sized(to: .body, weight: .bold))
@@ -45,12 +45,14 @@ struct FollowButtonView: View {
   }
 
   private func toggleFollowing() {
-    isLoading = true
-    defer {
-      isLoading = false
-    }
+    guard isLoading == false else { return }
 
     Task {
+      isLoading = true
+      defer {
+        isLoading = false
+      }
+
       let result = await ProfileService.toggleFollowing(
         userId: user.id,
         isFollowing: user.isFollowing
@@ -65,4 +67,8 @@ struct FollowButtonView: View {
       }
     }
   }
+}
+
+#Preview {
+  FollowButtonView(user: User.init(from: Mocks.testUser1))
 }

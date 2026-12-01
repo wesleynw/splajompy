@@ -41,3 +41,7 @@ struct UnblockButtonView: View {
     }
   }
 }
+
+#Preview {
+  UnblockButtonView(user: User.init(from: Mocks.testUser1))
+}

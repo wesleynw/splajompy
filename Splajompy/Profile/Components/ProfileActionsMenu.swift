@@ -88,3 +88,7 @@ struct ProfileActionsMenu: View {
     }
   }
 }
+
+#Preview {
+  ProfileActionsMenu(user: User.init(from: Mocks.testUser1))
+}

@@ -189,7 +189,7 @@ struct UserListView: View {
         user: user,
         variant: userListVariant,
         onFollowToggle: { user in
-          await viewModel.toggleFollow(for: user)  // TODO: fill this out
+          await viewModel.toggleFollow(for: user)
         },
         onRemove: { user in
           await viewModel.removeFriend(user: user)
@@ -238,7 +238,10 @@ struct UserRowView: View {
 
   var body: some View {
     HStack(spacing: 8) {
-      ProfileDisplayNameView(user: PublicUser(from: user), alignVertically: false)
+      ProfileDisplayNameView(
+        user: PublicUser(from: user),
+        alignVertically: false
+      )
       Spacer()
       if variant == .friends {
         removeButton

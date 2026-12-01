@@ -27,25 +27,6 @@ public enum APIError: Error, Equatable {
   case serverError(statusCode: Int)
   case decodingFailed
   case invalidData
-
-  //  public var errorDescription: String? {
-  //    switch self {
-  //    case .unauthenticated:
-  //      return "Not authenticated"
-  //    case .unauthorized:
-  //      return "Session expired. Please sign in again."
-  //    case .notFound(let message):
-  //      return message ?? "Resource not found."
-  //    case .httpError(let statusCode, let message):
-  //      return message ?? "Request failed (\(statusCode))."
-  //    case .serverError:
-  //      return "Internal Server Error"
-  //    case .decodingFailed:
-  //      return "Failed to decode server response."
-  //    case .invalidData:
-  //      return "API returned success but no data."
-  //    }
-  //  }
 }
 
 extension Foundation.Notification.Name {
