@@ -189,7 +189,7 @@ struct UserListView: View {
         user: user,
         variant: userListVariant,
         onFollowToggle: { user in
-//          await viewModel.toggleFollow(for: user) TODO: fill this out
+          await viewModel.toggleFollow(for: user)  // TODO: fill this out
         },
         onRemove: { user in
           await viewModel.removeFriend(user: user)

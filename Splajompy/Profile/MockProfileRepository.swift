@@ -266,7 +266,9 @@ struct MockProfileService: ProfileServiceProtocol {
   func getMutuals(userId: Int, limit: Int, before: Date?) async -> Result<PaginatedUserList, Error>
   {
     try? await Task.sleep(nanoseconds: 300_000_000)
-    let mutualUsers = Array(MockProfileService.store.users.values).filter { $0.isFollower && $0.isFollowing }
+    let mutualUsers = Array(MockProfileService.store.users.values).filter {
+      $0.isFollower && $0.isFollowing
+    }
     return .success(PaginatedUserList(users: mutualUsers, nextCursor: nil))
   }
 

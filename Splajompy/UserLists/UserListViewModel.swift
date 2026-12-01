@@ -65,16 +65,28 @@ class UserListViewModel {
     switch userListVariant {
     case .following:
       result = await profileService.getFollowing(
-        userId: identifier, limit: fetchLimit, before: beforeCursor)
+        userId: identifier,
+        limit: fetchLimit,
+        before: beforeCursor
+      )
     case .mutuals:
       result = await profileService.getMutuals(
-        userId: identifier, limit: fetchLimit, before: beforeCursor)
+        userId: identifier,
+        limit: fetchLimit,
+        before: beforeCursor
+      )
     case .friends:
       result = await profileService.getFriends(
-        userId: identifier, limit: fetchLimit, before: beforeCursor)
+        userId: identifier,
+        limit: fetchLimit,
+        before: beforeCursor
+      )
     case .notification:
       result = await profileService.getNotificationActors(
-        notificationId: identifier, limit: fetchLimit, before: beforeCursor)
+        notificationId: identifier,
+        limit: fetchLimit,
+        before: beforeCursor
+      )
     }
 
     switch result {
@@ -96,31 +108,31 @@ class UserListViewModel {
     }
   }
 
-//  func toggleFollow(for user: UserDTO) async {
-//    if case .loaded(var users) = state {
-//      if let index = users.firstIndex(where: { $0.userId == user.userId }) {
-//        users[index].isFollowing.toggle()
-//        state = .loaded(users)
-//      }
-//    }
-//
-//    let result = await profileService.toggleFollowing(
-//      userId: user.userId,
-//      isFollowing: user.isFollowing
-//    )
-//
-//    if case .failure(let error) = result {
-//      // Rollback
-//      if case .loaded(var users) = state {
-//        if let index = users.firstIndex(where: { $0.userId == user.userId }) {
-//          users[index].isFollowing.toggle()
-//          state = .loaded(users)
-//        }
-//      }
-//      errorMessage = "Failed to update follow status"
-//      print("Failed to toggle follow: \(error)")
-//    }
-//  }
+  func toggleFollow(for user: UserDTO) async {
+    if case .loaded(var users) = state {
+      if let index = users.firstIndex(where: { $0.userId == user.userId }) {
+        users[index].isFollowing.toggle()
+        state = .loaded(users)
+      }
+    }
+
+    let result = await ProfileService.toggleFollowing(
+      userId: user.userId,
+      isFollowing: user.isFollowing
+    )
+
+    if case .failure(let error) = result {
+      // Rollback
+      if case .loaded(var users) = state {
+        if let index = users.firstIndex(where: { $0.userId == user.userId }) {
+          users[index].isFollowing.toggle()
+          state = .loaded(users)
+        }
+      }
+      errorMessage = "Failed to update follow status"
+      print("Failed to toggle follow: \(error)")
+    }
+  }
 
   func addFriend(publicUser: PublicUser) async {
     if case .loaded(let users) = state {

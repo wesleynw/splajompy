@@ -195,7 +195,7 @@ public struct APIService {
       body: body,
       requiresAuth: requiresAuth
     )
-    
+
     switch requestReponse {
     case .success(_):
       return .success(())
