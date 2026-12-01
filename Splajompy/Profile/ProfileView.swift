@@ -284,9 +284,10 @@ struct ProfileView: View {
       let user = User(from: userDTO)
       context.insert(user)
     case .failure(ProfileRepositoryError.notFound):
+      let targetUserId = self.userId
       try? context.delete(
         model: User.self,
-        where: #Predicate { item in item.id == self.userId }
+        where: #Predicate { item in item.id == targetUserId }
       )
       self.error = ProfileRepositoryError.notFound.localizedDescription
     case .failure(let error):
