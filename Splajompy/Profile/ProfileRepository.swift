@@ -6,6 +6,17 @@ struct UpdateProfileRequest: Encodable {
   let displayProperties: UserDisplayProperties
 }
 
+public enum ProfileRepositoryError: Error, LocalizedError {
+  case notFound
+
+  public var errorDescription: String? {
+    switch self {
+    case .notFound:
+      return "This user does not exist."
+    }
+  }
+}
+
 protocol ProfileServiceProtocol: Sendable {
   static func getProfile(userId: Int) async -> Result<UserDTO, Error>
   func getUserFromUsernamePrefix(prefix: String) async -> Result<[PublicUser], Error>
@@ -45,10 +56,19 @@ protocol ProfileServiceProtocol: Sendable {
 
 struct ProfileService: ProfileServiceProtocol {
   static func getProfile(userId: Int) async -> Result<UserDTO, Error> {
-    return await APIService.performRequest(
+    let result: Result<UserDTO, Error> = await APIService.performRequest(
       endpoint: "user/\(userId)",
       method: "GET"
     )
+
+    switch result {
+    case .success(let user):
+      return .success(user)
+    case .failure(APIError.notFound):
+      return .failure(ProfileRepositoryError.notFound)
+    case .failure(let error):
+      return .failure(error)
+    }
   }
 
   func getUserFromUsernamePrefix(prefix: String) async -> Result<[PublicUser], Error> {
