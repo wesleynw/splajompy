@@ -216,9 +216,7 @@ struct PostView: View {
 
               if post.commentCount > 0 {
                 Text(post.commentCount > 9 ? "9+" : "\(post.commentCount)")
-                  .font(.caption2)
-                  .fontWeight(.medium)
-                  .padding(.bottom, 4)
+                  .font(SFont.sized(to: .callout, weight: .bold))
               }
             }
           }
@@ -233,9 +231,7 @@ struct PostView: View {
 
               if post.commentCount > 0 {
                 Text(post.commentCount > 9 ? "9+" : "\(post.commentCount)")
-                  .font(.caption2)
-                  .fontWeight(.medium)
-                  .padding(.bottom, 4)
+                  .font(SFont.sized(to: .callout, weight: .bold))
               }
             }
           }
@@ -276,7 +272,7 @@ struct PostView: View {
       displayProperties: UserDisplayProperties(fontChoiceId: 1)
     ),
     isLiked: false,
-    commentCount: 0,
+    commentCount: 10,
     relevantLikes: [],
     hasOtherLikes: false,
     isPinned: false
