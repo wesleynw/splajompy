@@ -1,12 +1,12 @@
 import SwiftUI
 
-struct CurrentProfileView: View {
+struct CurrentUserView: View {
   var postManager: PostStore
   @Environment(AuthManager.self) private var authManager
 
   var body: some View {
     if let currentUser = authManager.currentUser {
-      ProfileView(
+      UserView(
         userId: currentUser.userId,
         username: currentUser.username,
         postManager: postManager,

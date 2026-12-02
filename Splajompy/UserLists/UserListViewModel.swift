@@ -36,14 +36,14 @@ class UserListViewModel {
   var hasMoreToFetch: Bool = false
   var errorMessage: String? = nil
 
-  private let profileService: ProfileServiceProtocol
+  private let profileService: UserStoreProtocol
   private let fetchLimit = 20
   private var beforeCursor: Date? = nil
 
   init(
     identifier: Int,
     userListVariant: UserListVariantEnum,
-    profileService: ProfileServiceProtocol = ProfileService()
+    profileService: UserStoreProtocol = UserStore()
   ) {
     self.identifier = identifier
     self.userListVariant = userListVariant
@@ -116,7 +116,7 @@ class UserListViewModel {
       }
     }
 
-    let result = await ProfileService.toggleFollowing(
+    let result = await UserStore.toggleFollowing(
       userId: user.userId,
       isFollowing: user.isFollowing
     )

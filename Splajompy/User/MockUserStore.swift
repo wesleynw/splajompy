@@ -1,7 +1,7 @@
 import Foundation
 
-final class MockUserRepository: @unchecked Sendable {
-  static let shared = MockUserRepository()
+final class MockUserStore: @unchecked Sendable {
+  static let shared = MockUserStore()
 
   var users: [Int: UserDTO]
 
@@ -151,7 +151,7 @@ final class MockUserRepository: @unchecked Sendable {
   }
 }
 
-struct MockProfileService: ProfileServiceProtocol {
+struct MockProfileService: UserStoreProtocol {
   func getNotificationActors(notificationId: Int, limit: Int, before: Date?) async -> Result<
     PaginatedUserList, Error
   > {
@@ -163,7 +163,7 @@ struct MockProfileService: ProfileServiceProtocol {
     return .success(PaginatedUserList(users: [], nextCursor: nil))
   }
 
-  private static let store = MockUserRepository.shared
+  private static let store = MockUserStore.shared
 
   static func getProfile(userId: Int) async -> Result<UserDTO, Error> {
     try? await Task.sleep(nanoseconds: 500_000_000)

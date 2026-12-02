@@ -1,10 +1,10 @@
 import PostHog
 import SwiftUI
 
-extension ProfileView {
+extension UserView {
   @MainActor @Observable class ViewModel {
     private let userId: Int
-    private var profileService: ProfileServiceProtocol
+    private var profileService: UserStoreProtocol
     private var lastPostTimestamp: Date?
     private let fetchLimit = 10
     var postManager: PostStore
@@ -20,7 +20,7 @@ extension ProfileView {
     init(
       userId: Int,
       postManager: PostStore,
-      profileService: ProfileServiceProtocol = ProfileService()
+      profileService: UserStoreProtocol = UserStore()
     ) {
       self.userId = userId
       self.postManager = postManager

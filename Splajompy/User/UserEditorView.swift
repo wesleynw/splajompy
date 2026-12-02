@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct ProfileEditorView: View {
+struct UserEditorView: View {
   var user: User
 
   @State private var isError: Bool = false
@@ -164,7 +164,7 @@ struct ProfileEditorView: View {
     let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
     let trimmedBio = bio.trimmingCharacters(in: .whitespacesAndNewlines)
 
-    let result = await ProfileService.updateProfile(
+    let result = await UserStore.updateProfile(
       name: trimmedName,
       bio: trimmedBio,
       displayProperties: UserDisplayProperties(

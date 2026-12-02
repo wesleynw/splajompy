@@ -2,7 +2,7 @@ import PostHog
 import SwiftData
 import SwiftUI
 
-struct ProfileView: View {
+struct UserView: View {
   let username: String
   let userId: Int
   let isProfileTab: Bool
@@ -52,7 +52,7 @@ struct ProfileView: View {
           if let error {
             ErrorScreen(
               errorString: error,
-              source: "ProfileView",
+              source: "UserView",
               onRetry: {
                 await viewModel.loadProfileAndPosts(reset: false)
               }
@@ -95,7 +95,7 @@ struct ProfileView: View {
     }
     .sheet(isPresented: $isPresentingProfileEditor) {
       if let user = userModel.first {
-        ProfileEditorView(user: user)
+        UserEditorView(user: user)
           .postHogScreenView()
           .interactiveDismissDisabled()
       }
@@ -147,7 +147,7 @@ struct ProfileView: View {
       case .failed(let error):
         ErrorScreen(
           errorString: error.localizedDescription,
-          source: "ProfileView",
+          source: "UserView",
           onRetry: { await viewModel.loadPosts(reset: true) }
         )
       }
@@ -277,7 +277,7 @@ struct ProfileView: View {
   }
 
   private func loadProfile() async {
-    let result = await ProfileService.getProfile(userId: self.userId)
+    let result = await UserStore.getProfile(userId: self.userId)
 
     switch result {
     case .success(let userDTO):
@@ -300,12 +300,12 @@ struct ProfileView: View {
   let postManager = PostStore(postService: MockPostService())
 
   NavigationStack {
-    ProfileView(
+    UserView(
       userId: 1,
       username: "wesley",
       postManager: postManager,
       isProfileTab: true,
-      viewModel: ProfileView.ViewModel(
+      viewModel: UserView.ViewModel(
         userId: 1,
         postManager: postManager,
         profileService: MockProfileService()
