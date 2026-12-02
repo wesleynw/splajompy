@@ -142,24 +142,29 @@ struct NewPostView: View {
         }
 
         ToolbarItem(placement: .confirmationAction) {
-          if #available(iOS 26, macOS 26, *) {
-            Button(action: submitPostAction) {
-              Label("Post", systemImage: "arrow.up")
-                #if os(macOS)
+          if #available(anyAppleOS 26, *) {
+            Button {
+              submitPostAction()
+            } label: {
+              #if os(iOS)
+                if viewModel.isLoading {
+                  ProgressView()
+                } else {
+                  Label("Post", systemImage: "arrow.up")
+                    .labelStyle(.iconOnly)
+                }
+              #else
+                Label("Post", systemImage: "arrow.up")
                   .font(SFont.sized(to: .body, weight: .prominent))
                   .labelStyle(.titleOnly)
-                #else
-                  .labelStyle(.iconOnly)
-                #endif
-                .opacity(viewModel.isLoading ? 0 : 1)
-                .overlay {
-                  ProgressView()
-                    .tint(.primary)
-                    .opacity(viewModel.isLoading ? 1 : 0)
-                    #if os(macOS)
+                  .opacity(viewModel.isLoading ? 0 : 1)
+                  .overlay {
+                    ProgressView()
+                      .tint(.primary)
+                      .opacity(viewModel.isLoading ? 1 : 0)
                       .controlSize(.small)
-                    #endif
-                }
+                  }
+              #endif
             }
             .buttonStyle(.glassProminent)
             .disabled(isPostButtonDisabled)
