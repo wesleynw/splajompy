@@ -16,7 +16,7 @@ struct OneTimeCodeView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 15) {
         Text("You should receive a verification email momentarily.")
-          .font(SFont.sized(to: .callout, weight: .body))
+          .font(SFont.sized(to: .title3, weight: .body))
 
         TextField("Code", text: $oneTimeCode)
           .textContentType(.oneTimeCode)

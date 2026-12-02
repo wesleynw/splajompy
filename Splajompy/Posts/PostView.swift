@@ -217,6 +217,7 @@ struct PostView: View {
               if post.commentCount > 0 {
                 Text(post.commentCount > 9 ? "9+" : "\(post.commentCount)")
                   .font(SFont.sized(to: .callout, weight: .bold))
+                  .padding(.bottom, 4)
               }
             }
           }
@@ -232,6 +233,7 @@ struct PostView: View {
               if post.commentCount > 0 {
                 Text(post.commentCount > 9 ? "9+" : "\(post.commentCount)")
                   .font(SFont.sized(to: .callout, weight: .bold))
+                  .padding(.bottom, 4)
               }
             }
           }
