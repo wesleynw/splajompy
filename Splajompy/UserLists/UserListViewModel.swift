@@ -3,7 +3,7 @@ import SwiftUI
 enum UserListState {
   case idle
   case loading
-  case loaded([DetailedUser])
+  case loaded([UserDTO])
   case failed(Error)
 }
 
@@ -65,16 +65,28 @@ class UserListViewModel {
     switch userListVariant {
     case .following:
       result = await profileService.getFollowing(
-        userId: identifier, limit: fetchLimit, before: beforeCursor)
+        userId: identifier,
+        limit: fetchLimit,
+        before: beforeCursor
+      )
     case .mutuals:
       result = await profileService.getMutuals(
-        userId: identifier, limit: fetchLimit, before: beforeCursor)
+        userId: identifier,
+        limit: fetchLimit,
+        before: beforeCursor
+      )
     case .friends:
       result = await profileService.getFriends(
-        userId: identifier, limit: fetchLimit, before: beforeCursor)
+        userId: identifier,
+        limit: fetchLimit,
+        before: beforeCursor
+      )
     case .notification:
       result = await profileService.getNotificationActors(
-        notificationId: identifier, limit: fetchLimit, before: beforeCursor)
+        notificationId: identifier,
+        limit: fetchLimit,
+        before: beforeCursor
+      )
     }
 
     switch result {
@@ -96,7 +108,7 @@ class UserListViewModel {
     }
   }
 
-  func toggleFollow(for user: DetailedUser) async {
+  func toggleFollow(for user: UserDTO) async {
     if case .loaded(var users) = state {
       if let index = users.firstIndex(where: { $0.userId == user.userId }) {
         users[index].isFollowing.toggle()
@@ -104,7 +116,7 @@ class UserListViewModel {
       }
     }
 
-    let result = await profileService.toggleFollowing(
+    let result = await ProfileService.toggleFollowing(
       userId: user.userId,
       isFollowing: user.isFollowing
     )
@@ -130,7 +142,7 @@ class UserListViewModel {
     }
 
     // create a temporary DetailedUser for optimistic update
-    let tempUser = DetailedUser(
+    let tempUser = UserDTO(
       userId: publicUser.userId,
       username: publicUser.username,
       createdAt: publicUser.createdAt,
@@ -167,7 +179,7 @@ class UserListViewModel {
     }
   }
 
-  func removeFriend(user: DetailedUser) async {
+  func removeFriend(user: UserDTO) async {
     var originalIndex: Int?
     if case .loaded(let users) = state {
       originalIndex = users.firstIndex(where: { $0.userId == user.userId })

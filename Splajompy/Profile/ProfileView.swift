@@ -1,4 +1,5 @@
 import PostHog
+import SwiftData
 import SwiftUI
 
 struct ProfileView: View {
@@ -6,9 +7,14 @@ struct ProfileView: View {
   let userId: Int
   let isProfileTab: Bool
 
+  @Query var userModel: [User]
+
   @State private var isPresentingProfileEditor: Bool = false
+  @State private var error: String?
+
   @State private var viewModel: ViewModel
   @Environment(AuthManager.self) private var authManager
+  @Environment(\.modelContext) private var context
   var postManager: PostStore
 
   private var isProfileSelf: Bool {
@@ -30,41 +36,39 @@ struct ProfileView: View {
       wrappedValue: viewModel
         ?? ViewModel(userId: userId, postManager: postManager)
     )
+    _userModel = Query(filter: User.predicate(userId: userId))
   }
 
   var body: some View {
     ScrollViewReader { proxy in  // TODO: refactor to .scrollPosition when dropping ios 17
       ScrollView {
-        if case .loaded(let user, let feedState) = viewModel.profileState {
-          profile(user: user, feedState: feedState, proxy: proxy)
-        }
-      }
-      .modify {
-        if #available(iOS 26, macOS 26, *) {
-          $0.scrollEdgeEffectStyle(.hard, for: .top)
+        if let user = self.userModel.first {
+          profile(user: user, feedState: viewModel.feedState, proxy: proxy)
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .overlay {
-        switch viewModel.profileState {
-        case .idle, .loading:
-          ProgressView()
-            #if os(macOS)
-              .controlSize(.small)
-            #endif
-        case .failed(let error):
-          ErrorScreen(
-            errorString: error,
-            source: "ProfileView",
-            onRetry: {
-              await viewModel.loadProfileAndPosts(reset: false)
-            }
-          )
-        default:
+        if userModel.isEmpty {
+          if let error {
+            ErrorScreen(
+              errorString: error,
+              source: "ProfileView",
+              onRetry: {
+                await viewModel.loadProfileAndPosts(reset: false)
+              }
+            )
+          } else {
+            ProgressView()
+              #if os(macOS)
+                .controlSize(.small)
+              #endif
+          }
+        } else {
           EmptyView()
         }
       }
       .refreshable {
+        await self.loadProfile()
         await Task {
           await viewModel.loadProfileAndPosts()
         }.value
@@ -75,7 +79,8 @@ struct ProfileView: View {
     .pageTitle(
       "@" + self.username,
       placement: .leading,
-      font: isProfileTab ? SFont.title : SFont.sized(to: .headline, weight: .prominent),
+      font: isProfileTab
+        ? SFont.title : SFont.sized(to: .headline, weight: .prominent),
     )
     .toolbar {
       if !isProfileSelf {
@@ -83,14 +88,17 @@ struct ProfileView: View {
       }
     }
     .task {
-      if case .idle = viewModel.profileState {
+      await self.loadProfile()
+      await Task {
         await viewModel.loadProfileAndPosts()
-      }
+      }.value
     }
     .sheet(isPresented: $isPresentingProfileEditor) {
-      ProfileEditorView(viewModel: viewModel)
-        .postHogScreenView()
-        .interactiveDismissDisabled()
+      if let user = userModel.first {
+        ProfileEditorView(user: user)
+          .postHogScreenView()
+          .interactiveDismissDisabled()
+      }
     }
   }
 
@@ -103,14 +111,8 @@ struct ProfileView: View {
     #endif
 
     ToolbarItem {
-      if case .loaded(let user, _) = viewModel.profileState {
-        ProfileActionsMenu(
-          isBlocking: user.isBlocking,
-          isMuting: user.isMuting,
-          username: user.username,
-          onToggleBlock: viewModel.toggleBlocking,
-          onToggleMute: viewModel.toggleMuting
-        )
+      if let user = userModel.first {
+        ProfileActionsMenu(user: user)
       } else {
         Menu {
           EmptyView()
@@ -123,7 +125,7 @@ struct ProfileView: View {
   }
 
   private func profile(
-    user: DetailedUser,
+    user: User,
     feedState: FeedState,
     proxy: ScrollViewProxy
   )
@@ -135,6 +137,7 @@ struct ProfileView: View {
       switch feedState {
       case .idle, .loading, .caughtUp:
         ProgressView()
+          .padding(.top)
       case .loaded(let posts):
         if posts.isEmpty {
           emptyMessage
@@ -201,7 +204,7 @@ struct ProfileView: View {
     }
   }
 
-  private func profileHeader(user: DetailedUser) -> some View {
+  private func profileHeader(user: User) -> some View {
     VStack(alignment: .leading, spacing: 16) {
       ProfileDisplayNameView(user: user, largeTitle: true, showUsername: false)
 
@@ -221,60 +224,9 @@ struct ProfileView: View {
 
       if !isProfileSelf {
         if !user.isBlocking {
-          if user.isFollowing {
-            Button(action: viewModel.toggleFollowing) {
-              if viewModel.isLoadingFollowButton {
-                ProgressView()
-                  .frame(maxWidth: .infinity)
-              } else {
-                Text("Unfollow")
-                  .font(SFont.sized(to: .body, weight: .bold))
-                  .frame(maxWidth: .infinity)
-              }
-            }
-            #if os(macOS)
-              .controlSize(.large)
-            #endif
-            .modify {
-              if #available(iOS 26, macOS 26, *) {
-                $0.buttonStyle(.glass)
-              } else {
-                $0.buttonStyle(.bordered)
-              }
-            }
-          } else {
-            Button(action: viewModel.toggleFollowing) {
-              if viewModel.isLoadingFollowButton {
-                ProgressView()
-                  .frame(maxWidth: .infinity)
-              } else {
-                Text("Follow")
-                  .font(SFont.sized(to: .body, weight: .bold))
-                  .frame(maxWidth: .infinity)
-              }
-            }
-            #if os(macOS)
-              .controlSize(.large)
-            #endif
-            .modify {
-              if #available(iOS 26, macOS 26, *) {
-                $0.buttonStyle(.glassProminent)
-              } else {
-                $0.buttonStyle(.borderedProminent)
-              }
-            }
-          }
+          FollowButtonView(user: user)
         } else {
-          Button(action: { viewModel.toggleBlocking() }) {
-            Text("Unblock")
-              .font(SFont.sized(to: .body, weight: .bold))
-              .frame(maxWidth: .infinity)
-              .foregroundStyle(.red.opacity(0.7))
-          }
-          #if os(macOS)
-            .controlSize(.large)
-          #endif
-          .buttonStyle(.bordered)
+          UnblockButtonView(user: user)
         }
       } else if isProfileTab && isProfileSelf {
         HStack(spacing: 12) {
@@ -322,6 +274,25 @@ struct ProfileView: View {
       .font(SFont.sized(to: .title2, weight: .bold))
       .frame(maxWidth: .infinity, alignment: .center)
       .padding(.top, 50)
+  }
+
+  private func loadProfile() async {
+    let result = await ProfileService.getProfile(userId: self.userId)
+
+    switch result {
+    case .success(let userDTO):
+      let user = User(from: userDTO)
+      context.insert(user)
+    case .failure(ProfileRepositoryError.notFound):
+      let targetUserId = self.userId
+      try? context.delete(
+        model: User.self,
+        where: #Predicate { item in item.id == targetUserId }
+      )
+      self.error = ProfileRepositoryError.notFound.localizedDescription
+    case .failure(let error):
+      self.error = error.localizedDescription
+    }
   }
 }
 

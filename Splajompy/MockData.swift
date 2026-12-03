@@ -1,7 +1,7 @@
 import Foundation
 
 struct Mocks {
-  static let testUser1 = DetailedUser(
+  static let testUser1 = UserDTO(
     userId: 1,
     username: "wesley",
     createdAt: Date(),
@@ -18,7 +18,7 @@ struct Mocks {
     displayProperties: UserDisplayProperties(fontChoiceId: 0)
   )
 
-  static let testUser2 = DetailedUser(
+  static let testUser2 = UserDTO(
     userId: 2,
     username: "johndoe",
     createdAt: Date(),
@@ -35,7 +35,7 @@ struct Mocks {
     displayProperties: UserDisplayProperties(fontChoiceId: 1)
   )
 
-  static let testUser3 = DetailedUser(
+  static let testUser3 = UserDTO(
     userId: 3,
     username: "johndoe",
     createdAt: Date(),

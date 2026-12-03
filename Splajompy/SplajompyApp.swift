@@ -1,4 +1,5 @@
 import PostHog
+import SwiftData
 import SwiftUI
 
 @main
@@ -21,6 +22,7 @@ struct SplajompyApp: App {
   @State private var postStore = PostStore()
   @State private var notificationBadgeStore = NotificationBadgeStore.shared
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.modelContext) private var context
   @AppStorage("appearance_mode") var appearanceMode: String = "Automatic"
   @AppStorage("notification_badge_enabled") private
     var isNotificationBadgeEnabled: Bool = false
@@ -35,6 +37,10 @@ struct SplajompyApp: App {
     #if os(iOS)
       WindowGroup {
         mainContent
+          .onReceive(NotificationCenter.default.publisher(for: .userDidSignOut)) { _ in
+            try? context.delete(model: User.self)
+          }
+          .modelContainer(for: [User.self])
       }
     #else
       Window("Splajompy", id: "main") {

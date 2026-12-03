@@ -1,21 +1,25 @@
-import PostHog
 import SwiftUI
 
-/// Allows users to edit their display name, bio, and display name font.
 struct ProfileEditorView: View {
-  var viewModel: ProfileView.ViewModel
-  @State private var name: String = ""
-  @State private var bio: String = ""
+  var user: User
+
+  @State private var isError: Bool = false
+  @State private var name: String
+  @State private var bio: String
   @State private var isShowingFontPicker: Bool = false
   @State private var displayNameFont: ProfileFontChoiceEnum = .largeTitle2
+
   @Environment(\.dismiss) var dismiss
 
-  private var currentProfile: DetailedUser? {
-    switch viewModel.profileState {
-    case .loaded(let profile, _):
-      return profile
-    default:
-      return nil
+  init(user: User) {
+    self.user = user
+    self.name = user.name ?? ""
+    self.bio = user.bio
+    if let fontId = user.displayProperties?.fontChoiceId {
+      self.displayNameFont =
+        ProfileFontChoiceEnum(rawValue: fontId) ?? .largeTitle2
+    } else {
+      self.displayNameFont = .largeTitle2
     }
   }
 
@@ -84,16 +88,12 @@ struct ProfileEditorView: View {
           )
           .frame(maxWidth: .infinity, alignment: .trailing)
       }
-      .padding()
-      .onAppear {
-        name = currentProfile?.name ?? ""
-        bio = currentProfile?.bio ?? ""
-        if let fontChoiceId = currentProfile?.displayProperties.fontChoiceId,
-          let fontChoice = ProfileFontChoiceEnum(rawValue: fontChoiceId)
-        {
-          displayNameFont = fontChoice
-        }
+      .alert("Oops!", isPresented: $isError) {
+        Button("OK") {}
+      } message: {
+        Text("Something went wrong...")
       }
+      .padding()
       .pageTitle("Edit Profile")
       #if os(iOS)
         .sheet(isPresented: $isShowingFontPicker) {
@@ -132,15 +132,8 @@ struct ProfileEditorView: View {
           if #available(iOS 26, macOS 26, *) {
             Button(role: .confirm) {
               Task {
-                await viewModel.updateProfile(
-                  name: name,
-                  bio: bio,
-                  displayProperties: UserDisplayProperties(
-                    fontChoiceId: displayNameFont.rawValue
-                  )
-                )
+                await updateProfile()
               }
-              dismiss()
             } label: {
               Label("Save", systemImage: "checkmark")
                 .font(SFont.sized(to: .body, weight: .bold))
@@ -156,13 +149,7 @@ struct ProfileEditorView: View {
           } else {
             Button("Done") {
               Task {
-                await viewModel.updateProfile(
-                  name: name,
-                  bio: bio,
-                  displayProperties: UserDisplayProperties(
-                    fontChoiceId: displayNameFont.rawValue
-                  )
-                )
+                await updateProfile()
               }
               dismiss()
             }
@@ -172,10 +159,29 @@ struct ProfileEditorView: View {
       }
     }
   }
-}
 
-#Preview {
-  let viewModel = ProfileView.ViewModel(userId: 0, postManager: PostStore())
+  private func updateProfile() async {
+    let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    let trimmedBio = bio.trimmingCharacters(in: .whitespacesAndNewlines)
 
-  ProfileEditorView(viewModel: viewModel)
+    let result = await ProfileService.updateProfile(
+      name: trimmedName,
+      bio: trimmedBio,
+      displayProperties: UserDisplayProperties(
+        fontChoiceId: displayNameFont.rawValue
+      )
+    )
+
+    switch result {
+    case .success(_):
+      user.name = trimmedName
+      user.bio = trimmedBio
+      user.displayProperties = UserDisplayProperties(
+        fontChoiceId: displayNameFont.rawValue
+      )
+      dismiss()
+    case .failure(_):
+      isError = true
+    }
+  }
 }

@@ -126,7 +126,7 @@ struct ProfileDisplayNameView: View {
   }
 
   init(
-    user: DetailedUser,
+    user: User,
     largeTitle: Bool = false,
     showUsername: Bool = true,
     alignVertically: Bool = true
