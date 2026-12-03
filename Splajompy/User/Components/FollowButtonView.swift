@@ -53,7 +53,7 @@ struct FollowButtonView: View {
         isLoading = false
       }
 
-      let result = await ProfileService.toggleFollowing(
+      let result = await UserStore.toggleFollowing(
         userId: user.id,
         isFollowing: user.isFollowing
       )

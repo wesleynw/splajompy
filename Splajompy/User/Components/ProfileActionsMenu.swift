@@ -61,7 +61,7 @@ struct ProfileActionsMenu: View {
   }
 
   private func toggleBlock() async {
-    let result = await ProfileService.toggleBlocking(
+    let result = await UserStore.toggleBlocking(
       userId: user.id,
       isBlocking: user.isBlocking
     )
@@ -75,7 +75,7 @@ struct ProfileActionsMenu: View {
   }
 
   private func toggleMute() async {
-    let result = await ProfileService.toggleMuting(
+    let result = await UserStore.toggleMuting(
       userId: user.id,
       isMuting: user.isMuting
     )

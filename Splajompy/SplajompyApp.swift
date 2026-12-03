@@ -192,7 +192,7 @@ struct SplajompyApp: App {
 
       Tab("Profile", systemImage: "person.circle", value: 3) {
         NavigationStack(path: $tab3Path) {
-          CurrentProfileView(postManager: postStore)
+          CurrentUserView(postManager: postStore)
             .postHogScreenView()
             .navigationDestination(for: Route.self) { route in
               routeDestination(route)
@@ -248,7 +248,7 @@ struct SplajompyApp: App {
       .tag(2)
 
       NavigationStack(path: $tab3Path) {
-        CurrentProfileView(postManager: postStore)
+        CurrentUserView(postManager: postStore)
           .postHogScreenView()
           .navigationDestination(for: Route.self) { route in
             routeDestination(route)
@@ -289,7 +289,7 @@ struct SplajompyApp: App {
     switch route {
     case .profile(let id, let username):
       if let userId = Int(id) {
-        ProfileView(
+        UserView(
           userId: userId,
           username: username,
           postManager: postStore

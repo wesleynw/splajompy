@@ -17,7 +17,7 @@ public enum ProfileRepositoryError: Error, LocalizedError {
   }
 }
 
-protocol ProfileServiceProtocol: Sendable {
+protocol UserStoreProtocol: Sendable {
   static func getProfile(userId: Int) async -> Result<UserDTO, Error>
   func getUserFromUsernamePrefix(prefix: String) async -> Result<[PublicUser], Error>
   static func updateProfile(
@@ -54,7 +54,7 @@ protocol ProfileServiceProtocol: Sendable {
   func getAppStatistics() async -> Result<AppStatistics, Error>
 }
 
-struct ProfileService: ProfileServiceProtocol {
+struct UserStore: UserStoreProtocol {
   static func getProfile(userId: Int) async -> Result<UserDTO, Error> {
     let result: Result<UserDTO, Error> = await APIService.performRequest(
       endpoint: "user/\(userId)",

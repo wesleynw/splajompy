@@ -18,9 +18,9 @@ struct PushNotificationSettingsView: View {
 
   @State private var notificationAuthorizationStatus: UNAuthorizationStatus?
 
-  private let profileService: ProfileServiceProtocol
+  private let profileService: UserStoreProtocol
 
-  init(profileService: ProfileServiceProtocol = ProfileService()) {
+  init(profileService: UserStoreProtocol = UserStore()) {
     self.profileService = profileService
   }
 

@@ -28,7 +28,7 @@ struct UnblockButtonView: View {
   }
 
   private func unblockUser() async {
-    let result = await ProfileService.toggleBlocking(
+    let result = await UserStore.toggleBlocking(
       userId: user.id,
       isBlocking: user.isBlocking
     )
