@@ -34,7 +34,7 @@ jobs:
         run: go install github.com/boumenot/gocover-cobertura@latest
 
       - name: Generate Coverage Report
-        run: go test -coverprofile=cover.out
+        run: go test -coverprofile=cover.out ./...
                 && gocover-cobertura < cover.out > coverage.xml
 
       - name: Upload coverage report
