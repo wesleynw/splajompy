@@ -168,7 +168,7 @@ func (h *Handler) DeleteAccount(w http.ResponseWriter, r *http.Request) {
 
 	success, err := h.svc.VerifyPassword(r.Context(), user.Username, request.Password)
 	if err != nil || !success {
-		utilities.HandleError(w, http.StatusUnauthorized, "Unauthorized")
+		utilities.HandleError(w, http.StatusBadRequest, "Incorrect password")
 		return
 	}
 

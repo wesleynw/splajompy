@@ -2,7 +2,6 @@ import NukeUI
 import SwiftUI
 
 enum ImageLayoutPreference: String {
-  case undecided
   case grid
   case carousel
 }
@@ -13,7 +12,7 @@ struct ImageGallery: View {
   @State private var selectedImage: ImageItem? = nil
   @Namespace var animation
   @AppStorage("image_layout_preference") private var imageLayoutPreference: ImageLayoutPreference =
-    .undecided
+    .carousel
 
   var body: some View {
     Group {

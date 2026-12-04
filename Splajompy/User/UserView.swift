@@ -87,7 +87,7 @@ struct UserView: View {
         profileActionsToolbar()
       }
     }
-    .task {
+    .task(id: userId) {
       await self.loadProfile()
       await Task {
         await viewModel.loadProfileAndPosts()

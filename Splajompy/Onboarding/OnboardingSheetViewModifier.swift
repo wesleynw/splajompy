@@ -3,9 +3,9 @@ import SwiftUI
 
 struct OnboardingSheetViewModifier: ViewModifier {
   @AppStorage("image_layout_preference") private var imageLayoutPreference: ImageLayoutPreference =
-    .undecided
+    .carousel
   @State private var stagedImageLayoutPreference: ImageLayoutPreference =
-    .undecided
+    .carousel
 
   @AppStorage("hasCompletedPushNotificationOnboarding") private
     var hasCompletedPushNotificationOnboarding: Bool = false
@@ -16,7 +16,7 @@ struct OnboardingSheetViewModifier: ViewModifier {
   @State private var isNavigationToPushNotificationOnboarding: Bool = false
 
   var shouldShowImageOnboarding: Bool {
-    imageLayoutPreference == .undecided
+    imageLayoutPreference == .carousel && false  // override to false for now
   }
   var shouldShowNotificationsOnboarding: Bool {
     !hasCompletedPushNotificationOnboarding
@@ -49,7 +49,7 @@ struct OnboardingSheetViewModifier: ViewModifier {
         )
       ) {
         NavigationStack {
-          if imageLayoutPreference == .undecided || false {  // hardcoding away for now
+          if imageLayoutPreference == .carousel {
             ImageLayoutOnboardingView(
               onComplete: {
                 if shouldShowNotificationsOnboarding {

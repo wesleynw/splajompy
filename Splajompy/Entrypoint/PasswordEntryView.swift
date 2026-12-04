@@ -9,7 +9,7 @@ struct PasswordEntryView: View {
     ScrollView {
       VStack {
         Text("Set a password")
-          .font(SFont.sized(to: .headline, weight: .bold))
+          .font(SFont.sized(to: .title3, weight: .body))
           .padding()
 
         SecureField("Password", text: $viewModel.password)

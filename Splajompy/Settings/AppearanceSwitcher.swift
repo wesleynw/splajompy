@@ -10,16 +10,26 @@ struct AppearanceSwitcher: View {
   @AppStorage("comment_sort_order") private var commentSortOrder: String =
     "Newest First"
   @AppStorage("image_layout_preference") private var imageLayoutPreference: ImageLayoutPreference =
-    .undecided
+    .carousel
 
   @AppStorage("caught_up_enabled") private var isCaughtUpFeedEnabled: Bool =
     false
+
+  @State private var isPresentingImagePickerView: Bool = false
 
   let options = ["Automatic", "Light", "Dark"]
 
   var body: some View {
     Form {
       appearanceSections
+    }
+    .sheet(isPresented: $isPresentingImagePickerView) {
+      ImageLayoutOnboardingView(
+        onComplete: { isPresentingImagePickerView = false },
+        preference: $imageLayoutPreference
+      )
+      .postHogScreenView()
+      .interactiveDismissDisabled()
     }
     .formStyle(.grouped)
     .modify {
@@ -65,12 +75,11 @@ struct AppearanceSwitcher: View {
     }
 
     #if os(iOS)
-      if imageLayoutPreference != .undecided {
-        Section {
-          Picker("Image Layout", selection: $imageLayoutPreference) {
-            Text("Carousel").tag(ImageLayoutPreference.carousel)
-            Text("Grid").tag(ImageLayoutPreference.grid)
-          }
+      Section {
+        Button {
+          isPresentingImagePickerView = true
+        } label: {
+          Label("Image Layout", systemImage: "photo.on.rectangle")
         }
       }
     #endif
