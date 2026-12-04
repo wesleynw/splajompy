@@ -23,14 +23,16 @@ struct AppearanceSwitcher: View {
     Form {
       appearanceSections
     }
-    .sheet(isPresented: $isPresentingImagePickerView) {
-      ImageLayoutOnboardingView(
-        onComplete: { isPresentingImagePickerView = false },
-        preference: $imageLayoutPreference
-      )
-      .postHogScreenView()
-      .interactiveDismissDisabled()
-    }
+    #if os(iOS)
+      .sheet(isPresented: $isPresentingImagePickerView) {
+        ImageLayoutOnboardingView(
+          onComplete: { isPresentingImagePickerView = false },
+          preference: $imageLayoutPreference
+        )
+        .postHogScreenView()
+        .interactiveDismissDisabled()
+      }
+    #endif
     .formStyle(.grouped)
     .modify {
       #if os(iOS)
