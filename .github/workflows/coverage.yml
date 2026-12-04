@@ -31,7 +31,7 @@ jobs:
           cache-dependency-path: api/go.sum
 
       - name: Generate Coverage Report
-        run: go test -coverprofile=cover.out \
+        run: go test -coverprofile=cover.out
                 && gocover-cobertura < cover.out > coverage.xml
 
       - name: Upload coverage report
