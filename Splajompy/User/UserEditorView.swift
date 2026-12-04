@@ -7,7 +7,7 @@ struct UserEditorView: View {
   @State private var name: String
   @State private var bio: String
   @State private var isShowingFontPicker: Bool = false
-  @State private var displayNameFont: ProfileFontChoiceEnum = .largeTitle2
+  @State private var displayNameFont: ProfileFontChoiceEnum
 
   @Environment(\.dismiss) var dismiss
 
@@ -16,10 +16,12 @@ struct UserEditorView: View {
     self.name = user.name ?? ""
     self.bio = user.bio
     if let fontId = user.displayProperties?.fontChoiceId {
-      self.displayNameFont =
-        ProfileFontChoiceEnum(rawValue: fontId) ?? .largeTitle2
+      self._displayNameFont = State(
+        initialValue:
+          ProfileFontChoiceEnum(rawValue: fontId) ?? .largeTitle2
+      )
     } else {
-      self.displayNameFont = .largeTitle2
+      self._displayNameFont = State(initialValue: .largeTitle2)
     }
   }
 
