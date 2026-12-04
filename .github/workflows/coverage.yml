@@ -31,7 +31,7 @@ jobs:
           cache-dependency-path: api/go.sum
 
       - name: Install gocover-cobertura
-        run: go get github.com/boumenot/gocover-cobertura
+        run: go install github.com/boumenot/gocover-cobertura
 
       - name: Generate Coverage Report
         run: go test -coverprofile=cover.out
