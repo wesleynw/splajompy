@@ -33,7 +33,6 @@ extension CommentsContainerView {
     private(set) var isSubmitting: Bool = false
     var showError: Bool = false
     var errorMessage: String?
-    var postManager: PostStore
 
     var pendingScrollCommentId: Int?
 
@@ -58,12 +57,10 @@ extension CommentsContainerView {
 
     init(
       postId: Int,
-      service: CommentServiceProtocol = CommentService(),
-      postManager: PostStore
+      service: CommentServiceProtocol = CommentService()
     ) {
       self.postId = postId
       self.service = service
-      self.postManager = postManager
     }
 
     func loadComments(useLoadingState: Bool = true) async {
@@ -80,10 +77,11 @@ extension CommentsContainerView {
           + fetchedComments.reduce(0) { $0 + ($1.children?.count ?? 0) }
 
         state = .loaded(sortComments(fetchedComments))
-        postManager.updatePost(
-          id: postId,
-          updates: { post in post.commentCount = commentTotal }
-        )
+      // TODO: impl
+      //        postManager.updatePost(
+      //          id: postId,
+      //          updates: { post in post.commentCount = commentTotal }
+      //        )
       case .failure(let error):
         state = .failed(error)
       }
@@ -211,9 +209,10 @@ extension CommentsContainerView {
         addCommentToList(newComment)
         resetInputState()
 
-        postManager.updatePost(id: postId) { post in
-          post.commentCount += 1
-        }
+        // TODO: impl
+        //        postManager.updatePost(id: postId) { post in
+        //          post.commentCount += 1
+        //        }
 
         return true
       case .failure(let error):
@@ -256,9 +255,10 @@ extension CommentsContainerView {
         state = .loaded(updatedComments)
       }
 
-      postManager.updatePost(id: postId) { post in
-        post.commentCount -= 1
-      }
+      // TODO: impl
+      //      postManager.updatePost(id: postId) { post in
+      //        post.commentCount -= 1
+      //      }
 
       let result = await service.deleteComment(commentId: comment.commentId)
 
@@ -267,9 +267,10 @@ extension CommentsContainerView {
           state = .loaded(originalComments)
         }
 
-        postManager.updatePost(id: postId) { post in
-          post.commentCount += 1
-        }
+        // TODO: impl
+        //        postManager.updatePost(id: postId) { post in
+        //          post.commentCount += 1
+        //        }
       }
     }
 

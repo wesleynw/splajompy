@@ -8,14 +8,17 @@ struct UserView: View {
   let isProfileTab: Bool
 
   @Query var userModel: [User]
+  @Query var postModel: [OrderedPostList]
 
   @State private var isPresentingProfileEditor: Bool = false
+  @State private var canLoadMore: Bool = false
+  @State private var cursor: Date?
+  @State private var isLoadingProfile: Bool = true
+  @State private var isLoadingPosts: Bool = true
   @State private var error: String?
 
-  @State private var viewModel: ViewModel
   @Environment(AuthManager.self) private var authManager
   @Environment(\.modelContext) private var context
-  var postManager: PostStore
 
   private var isProfileSelf: Bool {
     authManager.currentUser?.userId == self.userId
@@ -24,26 +27,22 @@ struct UserView: View {
   init(
     userId: Int,
     username: String,
-    postManager: PostStore,
     isProfileTab: Bool = false,
-    viewModel: ViewModel? = nil
   ) {
     self.userId = userId
     self.username = username
     self.isProfileTab = isProfileTab
-    self.postManager = postManager
-    _viewModel = State(
-      wrappedValue: viewModel
-        ?? ViewModel(userId: userId, postManager: postManager)
-    )
     _userModel = Query(filter: User.predicate(userId: userId))
+    _postModel = Query(
+      filter: OrderedPostList.predicate(listType: .user(userId))
+    )
   }
 
   var body: some View {
     ScrollViewReader { proxy in  // TODO: refactor to .scrollPosition when dropping ios 17
       ScrollView {
         if let user = self.userModel.first {
-          profile(user: user, feedState: viewModel.feedState, proxy: proxy)
+          profile(user: user, proxy: proxy)
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -54,7 +53,8 @@ struct UserView: View {
               errorString: error,
               source: "UserView",
               onRetry: {
-                await viewModel.loadProfileAndPosts(reset: false)
+                await loadProfile()
+                await loadPosts()
               }
             )
           } else {
@@ -68,10 +68,8 @@ struct UserView: View {
         }
       }
       .refreshable {
-        await self.loadProfile()
-        await Task {
-          await viewModel.loadProfileAndPosts()
-        }.value
+        await loadProfile()
+        await loadPosts()
 
         NotificationCenter.default.post(name: .userDidRefreshFeed, object: nil)
       }
@@ -88,10 +86,8 @@ struct UserView: View {
       }
     }
     .task(id: userId) {
-      await self.loadProfile()
-      await Task {
-        await viewModel.loadProfileAndPosts()
-      }.value
+      await loadProfile()
+      await loadPosts()
     }
     .sheet(isPresented: $isPresentingProfileEditor) {
       if let user = userModel.first {
@@ -126,7 +122,6 @@ struct UserView: View {
 
   private func profile(
     user: User,
-    feedState: FeedState,
     proxy: ScrollViewProxy
   )
     -> some View
@@ -134,22 +129,21 @@ struct UserView: View {
     LazyVStack(spacing: 0) {
       profileHeader(user: user)
 
-      switch feedState {
-      case .idle, .loading, .caughtUp:
+      if isLoadingPosts {
         ProgressView()
           .padding(.top)
-      case .loaded(let posts):
-        if posts.isEmpty {
-          emptyMessage
-        } else {
-          postsContent(posts: posts, scrollProxy: proxy)
-        }
-      case .failed(let error):
+      } else if let error {
         ErrorScreen(
-          errorString: error.localizedDescription,
+          errorString: error,
           source: "UserView",
-          onRetry: { await viewModel.loadPosts(reset: true) }
+          onRetry: { await loadPosts(reset: true) }
         )
+      } else {
+        if let feed = postModel.first, !feed.posts.isEmpty {
+          postsContent(posts: feed.posts, scrollProxy: proxy)
+        } else {
+          emptyMessage
+        }
       }
     }
     #if os(macOS)
@@ -160,7 +154,7 @@ struct UserView: View {
 
   @ViewBuilder
   private func postsContent(
-    posts: [ObservablePost],
+    posts: [Post],
     scrollProxy: ScrollViewProxy
   )
     -> some View
@@ -168,33 +162,16 @@ struct UserView: View {
     ForEach(Array(posts.enumerated()), id: \.element.id) {
       index,
       post in
-      PostView(
-        post: post,
-        showAuthor: false,
-        postManager: postManager,
-        onLikeButtonTapped: { viewModel.toggleLike(on: post) },
-        onPostDeleted: { viewModel.deletePost(on: post) },
-        onPostPinned: {
-          viewModel.pinPost(post)
-          DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            withAnimation {
-              scrollProxy.scrollTo(post.id, anchor: .top)
-            }
-          }
-        },
-        onPostUnpinned: {
-          viewModel.unpinPost(post)
+      PostView(post: post, showAuthor: false)
+        .id(post.id)
+        .geometryGroup()
+        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+        .onAppear {
+          handlePostAppear(at: index, totalCount: posts.count)
         }
-      )
-      .id(post.id)
-      .geometryGroup()
-      .transition(.opacity.combined(with: .scale(scale: 0.95)))
-      .onAppear {
-        viewModel.handlePostAppear(at: index, totalCount: posts.count)
-      }
     }
 
-    if viewModel.canLoadMorePosts {
+    if canLoadMore {
       ProgressView()
         #if os(macOS)
           .controlSize(.small)
@@ -269,6 +246,16 @@ struct UserView: View {
     .padding()
   }
 
+  func handlePostAppear(at index: Int, totalCount: Int) {
+    guard index >= totalCount - 3,
+      canLoadMore
+    else { return }
+
+    Task {
+      await loadPosts()
+    }
+  }
+
   private var emptyMessage: some View {
     Text(isProfileSelf ? "Your posts will show up here." : "No posts here.")
       .font(SFont.sized(to: .title2, weight: .bold))
@@ -294,22 +281,35 @@ struct UserView: View {
       self.error = error.localizedDescription
     }
   }
+
+  func loadPosts(reset: Bool = false) async {
+    let result = await PostService.getPostsForFeedCursor(
+      feedType: .profile,
+      userId: userId,
+      beforeTimestamp: cursor,
+      limit: 10
+    )
+
+    switch result {
+    case .success(let fetchedPosts):
+      for post in fetchedPosts {
+        context.insert(Post.init(from: post))
+      }
+
+      cursor = fetchedPosts.last?.post.createdAt
+      canLoadMore = fetchedPosts.count >= 10  // TODO: this is terrible
+    case .failure(let error):
+      self.error = error.localizedDescription
+    }
+  }
 }
 
 #Preview {
-  let postManager = PostStore(postService: MockPostService())
-
   NavigationStack {
     UserView(
       userId: 1,
       username: "wesley",
-      postManager: postManager,
       isProfileTab: true,
-      viewModel: UserView.ViewModel(
-        userId: 1,
-        postManager: postManager,
-        profileService: MockProfileService()
-      )
     )
     .environment(AuthManager())
   }

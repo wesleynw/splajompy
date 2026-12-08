@@ -1,57 +1,47 @@
 import PostHog
+import SwiftData
 import SwiftUI
 
 struct FeedView: View {
   @State private var isShowingNewPostView: Bool = false
-  @State private var viewModel: FeedViewModel
+  @State private var error: String? = nil
+  @State private var isLoading: Bool = false
+  @State private var isCaughtUp: Bool = false
+
+  @State private var cursor: Date?
+  private let fetchLimit = 10
+
+  @State private var sessionStartTimestamp: Date = Date()
+  @State private var sessionEndTimestamp: Date = Date()
+  @State private(set) var isShowingCaughtUpFooter: Bool = false
+  @State private(set) var isCaughtUpFooterDismissed: Bool = false
+  @State private var canLoadMore: Bool = true
+
   @Namespace var namespace
 
   @Environment(\.scenePhase) private var scenePhase
-
-  var postManager: PostStore
+  @Environment(\.modelContext) var context: ModelContext
 
   @AppStorage("selectedFeedType") private var selectedFeedType: FeedType = .all
 
-  init(postManager: PostStore) {
-    self.postManager = postManager
-
-    let savedFeedType: FeedType
-    if let raw = UserDefaults.standard.string(forKey: "selectedFeedType"),
-      let feedType = FeedType(rawValue: raw)
-    {
-      savedFeedType = feedType
-    } else {
-      savedFeedType = .all
-    }
-
-    _viewModel = State(
-      wrappedValue: FeedViewModel(
-        feedType: savedFeedType,
-        postManager: postManager
-      )
-    )
-  }
+  @Query var listModel: [OrderedPostList]
 
   var body: some View {
     mainContent
-      .onAppear {
-        if case .idle = viewModel.state {
-          Task {
-            await viewModel.loadPosts(reset: true)
-          }
-        }
+      .task {
+        await loadPosts()
       }
       .onChange(of: selectedFeedType) { _, newFeedType in
         Task {
-          viewModel.feedType = newFeedType
-          await viewModel.loadPosts(reset: true)
+          await loadPosts()
         }
       }
-      .onReceive(NotificationCenter.default.publisher(for: .userRefreshingFeed)) { _ in
-        Task {
-          await viewModel.loadPosts(reset: true)
-        }
+      .onReceive(NotificationCenter.default.publisher(for: .userRefreshingFeed))
+    { _ in
+      Task {
+        await loadPosts()
       }
+    }
       #if os(iOS)
         .fullScreenCover(isPresented: $isShowingNewPostView) {
           NewPostView(
@@ -74,7 +64,7 @@ struct FeedView: View {
         .sheet(isPresented: $isShowingNewPostView) {
           NewPostView(
             onPostCreated: {
-              await viewModel.loadPosts(preserveCurrentState: true, reset: true)
+              await loadPosts()
             }
           )
           .postHogScreenView()
@@ -118,16 +108,11 @@ struct FeedView: View {
           ToolbarItemGroup(placement: .automatic) {
             Button {
               Task {
-                await viewModel.loadPosts(reset: true)
+                await loadPosts(reset: true)
               }
             } label: {
               Image(systemName: "arrow.clockwise")
             }
-            .symbolEffect(
-              .rotate,
-              options: .nonRepeating.speed(2),
-              value: viewModel.refreshTrigger
-            )
           }
 
           if #available(macOS 26, *) {
@@ -164,16 +149,16 @@ struct FeedView: View {
   private var mainContent: some View {
     ScrollView(.vertical) {
       LazyVStack(spacing: 0) {
-        if case .loaded(let posts) = viewModel.state, !posts.isEmpty {
-          postList(posts: posts)
+        if let model = listModel.first, !model.posts.isEmpty {
+          postList(posts: model.posts)
 
           FeedFooterView(
-            showCaughtUpBanner: viewModel.isShowingCaughtUpFooter
-              && !viewModel.isCaughtUpFooterDismissed,
-            canLoadMore: viewModel.canLoadMore,
-            setHasReachedCaughtUp: viewModel.setHasReachedCaughtUp,
+            showCaughtUpBanner: isShowingCaughtUpFooter
+              && !isCaughtUpFooterDismissed,
+            canLoadMore: canLoadMore,
+            setHasReachedCaughtUp: setHasReachedCaughtUp,
             continuePastCaughtUp: {
-              Task { await viewModel.setContinuePastCaughtUp() }
+              Task { await setContinuePastCaughtUp() }
             }
           )
         }
@@ -189,56 +174,51 @@ struct FeedView: View {
       // in some contexts. Previously, if you opened the app switcher while this was loading, it would cancel the task immediately
       // and show an error screen.
       await Task {
-        await viewModel.loadPosts(preserveCurrentState: true, reset: true)
+        await loadPosts(reset: true)
         NotificationCenter.default.post(name: .userDidRefreshFeed, object: nil)
         PostHogSDK.shared.capture("feed_refreshed")
       }.value
     }
     .onChange(of: scenePhase) { _, newValue in
       if newValue != .active {
-        viewModel.persistSession()
+        persistSession()
       }
     }
     .overlay {
-      switch viewModel.state {
-      case .idle, .loading:
+      if let error {
+        ErrorScreen(
+          errorString: error,
+          source: "FeedView",
+          onRetry: {
+            await loadPosts(reset: true)
+          }
+        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      } else if isLoading {
         ProgressView()
           #if os(macOS)
             .controlSize(.small)
           #endif
           .frame(maxWidth: .infinity, maxHeight: .infinity)
-      case .caughtUp:
+      } else if isCaughtUp {
         CaughtUpView(onContinue: {
           Task {
-            await viewModel.setContinuePastCaughtUp()
+            await setContinuePastCaughtUp()
           }
         })
         .onChange(of: scenePhase) { _, newValue in
           if newValue == .active {
             Task {
-              await viewModel.loadPosts(reset: true)
+              await loadPosts(reset: true)
             }
           }
         }
-      case .loaded(let posts):
-        if posts.isEmpty {
-          emptyMessage
-        }
-      case .failed(let error):
-        ErrorScreen(
-          errorString: error.localizedDescription,
-          source: "FeedView",
-          onRetry: {
-            await viewModel.loadPosts(preserveCurrentState: true, reset: true)
-          }
-        )
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     }
   }
 
   @ContentBuilder
-  private func postList(posts: [ObservablePost]) -> some View {
+  private func postList(posts: [Post]) -> some View {
     ForEach(Array(posts.enumerated()), id: \.element.id) {
       index,
       post in
@@ -246,14 +226,9 @@ struct FeedView: View {
       PostView(
         post: post,
         showAuthor: true,
-        postManager: postManager,
-        onLikeButtonTapped: {
-          Task { await viewModel.toggleLike(on: post) }
-        },
-        onPostDeleted: { viewModel.deletePost(on: post) }
       )
       .onAppear {
-        viewModel.handlePostAppear(for: post, at: index)
+        handlePostAppear(for: post, at: index)
       }
       .geometryGroup()
       .transition(.opacity.combined(with: .scale(scale: 0.95)))
@@ -271,4 +246,121 @@ struct FeedView: View {
     }
     .frame(maxWidth: .infinity, alignment: .center)
   }
+
+  private func loadPosts(reset: Bool = false) async {
+    guard !isLoading else { return }
+    isLoading = true
+    defer {
+      isLoading = false
+    }
+
+    if reset {
+      cursor = nil
+      sessionEndTimestamp = Date()
+    }
+
+    let result = await PostService.getPostsForFeedCursor(
+      feedType: selectedFeedType,
+      beforeTimestamp: cursor,
+      limit: fetchLimit
+    )
+
+    switch result {
+    case .success(var newPosts):
+      // are we all caught up?
+      let isCaughtUpFeatureEnabled: Bool = UserDefaults.standard.bool(
+        forKey: "caught_up_enabled"
+      )
+
+      let caughtUpCursor = SessionHistoryService.getCatchUpThreshold(
+        feedType: selectedFeedType
+      )
+      if let caughtUpCursor,
+        let mostRecentPostTimestamp = newPosts.first?.post.createdAt,
+        caughtUpCursor > mostRecentPostTimestamp,
+        !isCaughtUpFooterDismissed,
+        isCaughtUpFeatureEnabled
+      {
+        isCaughtUp = true
+        return
+      }
+
+      // will we catch up?
+      if let caughtUpCursor,
+        newPosts.contains(where: { $0.post.createdAt < caughtUpCursor }),
+        !isCaughtUpFooterDismissed, isCaughtUpFeatureEnabled
+      {
+        newPosts = newPosts.filter({ $0.post.createdAt > caughtUpCursor })
+        isShowingCaughtUpFooter = true
+      }
+
+      cursor = newPosts.last?.post.createdAt ?? cursor
+      canLoadMore = newPosts.count >= fetchLimit  // this is dumb, need a flag from API
+
+      for post in newPosts {
+        context.insert(Post(from: post))
+      }
+    case .failure(let error):
+      self.error = error.localizedDescription
+    }
+  }
+
+  func handlePostAppear(for post: Post, at index: Int) {
+    markPostAsSeen(for: post)
+    loadMorePostsIfNeeded(at: index)
+  }
+
+  private func markPostAsSeen(for post: Post) {
+    sessionStartTimestamp = min(sessionStartTimestamp, post.createdAt)
+  }
+
+  private func loadMorePostsIfNeeded(at index: Int) {
+    guard let model = listModel.first,
+    index >= model.posts.count - 3,
+      canLoadMore,
+      !isLoading
+    else { return }
+
+    Task {
+      await loadPosts()
+    }
+  }
+
+  func setHasReachedCaughtUp() {
+    PostHogSDK.shared.capture("feed_caught_up")
+
+    if let caughtUp = SessionHistoryService.getCatchUpThreshold(
+      feedType: selectedFeedType
+    ) {
+      sessionStartTimestamp = min(sessionEndTimestamp, caughtUp)
+      persistSession()
+    }
+  }
+
+  func setContinuePastCaughtUp() async {
+    canLoadMore = true
+
+    isCaughtUpFooterDismissed = true
+    await loadPosts()
+  }
+
+  func persistSession() {
+    SessionHistoryService.saveSessionHistory(
+      feedType: selectedFeedType,
+      sessionStart: sessionStartTimestamp,
+      sessionEnd: sessionEndTimestamp
+    )
+
+    PostHogSDK.shared.capture("feed_session_over")
+  }
+}
+
+extension Foundation.Notification.Name {
+  static let userDidRefreshFeed = Foundation.Notification.Name(
+    "userDidRefreshFeed"
+  )
+
+  static let userRefreshingFeed = Foundation.Notification.Name(
+    "userRefreshingFeed"
+  )
 }

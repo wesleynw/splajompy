@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct PostActionMenu<MenuLabel: View>: View {
-  let post: ObservablePost?
+  let post: Post?
   var showAuthor: Bool
   var onPostDeleted: () -> Void
   var onPostPinned: (() -> Void)?
@@ -51,7 +51,7 @@ struct PostActionMenu<MenuLabel: View>: View {
               Task {
                 isReporting = true
                 let _ = await PostService().reportPost(
-                  postId: post.post.postId
+                  postId: post.id
                 )
                 isReporting = false
                 showReportAlert = true

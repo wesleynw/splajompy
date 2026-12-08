@@ -3,11 +3,11 @@ import SwiftUI
 
 struct SingleImageCellView: View {
   var animation: Namespace.ID
-  let image: ImageDTO
+  let image: ImageModel
   let onSelect: (URL) -> Void
 
   var body: some View {
-    if let url = URL(string: image.imageBlobUrl) {
+    if let url = URL(string: image.url) {
       let rawAspectRatio = CGFloat(image.width) / CGFloat(image.height)
       let clampedAspectRatio = min(max(rawAspectRatio, 0.4), 2.5)
 
@@ -58,7 +58,7 @@ struct SingleImageCellView: View {
 
   SingleImageCellView(
     animation: Namespace().wrappedValue,
-    image: image,
+    image: ImageModel(from: image),
     onSelect: { _ in }
   )
   .padding()

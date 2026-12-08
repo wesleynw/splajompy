@@ -10,17 +10,17 @@ enum FeedType: String, CaseIterable, Identifiable {
 }
 
 protocol PostServiceProtocol: Sendable {
-  func getPostById(postId: Int) async -> Result<DetailedPost, Error>
-  func getPostsForFeedCursor(
+  static func getPostById(postId: Int) async -> Result<PostDTO, Error>
+  static func getPostsForFeedCursor(
     feedType: FeedType,
     userId: Int?,
     beforeTimestamp: Date?,
     limit: Int
-  ) async -> Result<[DetailedPost], Error>
+  ) async -> Result<[PostDTO], Error>
   func toggleLike(postId: Int, isLiked: Bool) async -> Result<Void, Error>
   func deletePost(postId: Int) async -> Result<Void, Error>
   func reportPost(postId: Int) async -> Result<Void, Error>
-  func voteOnPostPoll(postId: Int, optionIndex: Int) async -> Result<
+  static func voteOnPostPoll(postId: Int, optionIndex: Int) async -> Result<
     Void, Error
   >
   func pinPost(postId: Int) async -> Result<Void, Error>
@@ -30,16 +30,16 @@ protocol PostServiceProtocol: Sendable {
 struct PostService: PostServiceProtocol {
   private let fetchLimit = 10
 
-  func getPostById(postId: Int) async -> Result<DetailedPost, Error> {
+  static func getPostById(postId: Int) async -> Result<PostDTO, Error> {
     return await APIService.performRequest(endpoint: "post/\(postId)")
   }
 
-  func getPostsForFeedCursor(
+  static func getPostsForFeedCursor(
     feedType: FeedType,
     userId: Int? = nil,
     beforeTimestamp: Date?,
     limit: Int
-  ) async -> Result<[DetailedPost], Error> {
+  ) async -> Result<[PostDTO], Error> {
     let urlBase: String
     switch feedType {
     case .all:
@@ -70,7 +70,7 @@ struct PostService: PostServiceProtocol {
       )
     }
 
-    let result: Result<[DetailedPost], Error> = await APIService.performRequest(
+    let result: Result<[PostDTO], Error> = await APIService.performRequest(
       endpoint: urlBase,
       queryItems: queryItems
     )
@@ -115,7 +115,7 @@ struct PostService: PostServiceProtocol {
     )
   }
 
-  func voteOnPostPoll(postId: Int, optionIndex: Int) async -> Result<
+  static func voteOnPostPoll(postId: Int, optionIndex: Int) async -> Result<
     Void, Error
   > {
     return await APIService.performRequest(

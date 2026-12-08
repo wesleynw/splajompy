@@ -19,7 +19,6 @@ struct SplajompyApp: App {
   @State private var tab3Path = NavigationPath()
 
   @State private var authManager: AuthManager = AuthManager.shared
-  @State private var postStore = PostStore()
   @State private var notificationBadgeStore = NotificationBadgeStore.shared
   @Environment(\.scenePhase) private var scenePhase
   @AppStorage("appearance_mode") var appearanceMode: String = "Automatic"
@@ -37,12 +36,14 @@ struct SplajompyApp: App {
       WindowGroup {
         mainContent
           .modelContainer(for: [User.self])
+          .modelContainer(for: [OrderedPostList.self, Post.self], inMemory: true)
       }
     #else
       Window("Splajompy", id: "main") {
         mainContent
           .toolbar(removing: .title)
           .modelContainer(for: [User.self])
+          .modelContainer(for: [OrderedPostList.self, Post.self], inMemory: true)
       }
       .commands {
         CommandMenu("Feed") {
@@ -106,7 +107,6 @@ struct SplajompyApp: App {
               $0.tabViewStyle(.sidebarAdaptable)
             }
           }
-          .environment(postStore)
           .environment(notificationBadgeStore)
       case .unauthenticated:
         SplashScreenView()
@@ -157,7 +157,7 @@ struct SplajompyApp: App {
     TabView(selection: $selection) {
       Tab("Home", systemImage: "house", value: 0) {
         NavigationStack(path: $tab0Path) {
-          FeedView(postManager: postStore)
+          FeedView()
             .postHogScreenView()
             .navigationDestination(for: Route.self) { route in
               routeDestination(route)
@@ -190,7 +190,7 @@ struct SplajompyApp: App {
 
       Tab("Profile", systemImage: "person.circle", value: 3) {
         NavigationStack(path: $tab3Path) {
-          CurrentUserView(postManager: postStore)
+          CurrentUserView()
             .postHogScreenView()
             .navigationDestination(for: Route.self) { route in
               routeDestination(route)
@@ -207,7 +207,7 @@ struct SplajompyApp: App {
   private var legacyTabView: some View {
     TabView(selection: $selection) {
       NavigationStack(path: $tab0Path) {
-        FeedView(postManager: postStore)
+        FeedView()
           .postHogScreenView()
           .navigationDestination(for: Route.self) { route in
             routeDestination(route)
@@ -246,7 +246,7 @@ struct SplajompyApp: App {
       .tag(2)
 
       NavigationStack(path: $tab3Path) {
-        CurrentUserView(postManager: postStore)
+        CurrentUserView()
           .postHogScreenView()
           .navigationDestination(for: Route.self) { route in
             routeDestination(route)
@@ -289,15 +289,14 @@ struct SplajompyApp: App {
       if let userId = Int(id) {
         UserView(
           userId: userId,
-          username: username,
-          postManager: postStore
+          username: username
         )
         .postHogScreenView()
       } else {
         EmptyView()
       }
     case .post(let id):
-      StandalonePostView(postId: id, postManager: postStore)
+      StandalonePostView(postId: id)
         .postHogScreenView()
     case .followingList(let userId):
       UserListView(identifier: userId, userListVariant: .following)
@@ -380,7 +379,6 @@ struct SplajompyApp: App {
     tab3Path = NavigationPath()
 
     selection = 0
-    postStore.clearCache()
     notificationBadgeStore.clear()
     PostHogSDK.shared.reset()
   }

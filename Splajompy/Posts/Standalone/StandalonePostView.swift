@@ -1,49 +1,44 @@
 import PostHog
+import SwiftData
 import SwiftUI
 
 struct StandalonePostView: View {
   let postId: Int
-  var postManager: PostStore
 
-  @State private var viewModel: ViewModel
   @State private var commentsViewModel: CommentsContainerView.ViewModel
+
+  @State private var isLoading: Bool = false
+  @State private var error: String?
+
   @Namespace private var replyNamespace: Namespace.ID
 
   @Environment(\.dismiss) private var dismiss
 
-  init(postId: Int, postManager: PostStore) {
+  @Environment(\.modelContext) var context: ModelContext
+
+  @Query var postQuery: [Post]
+
+  init(postId: Int) {
     self.postId = postId
-    self.postManager = postManager
-    _viewModel = State(
-      wrappedValue: ViewModel(postId: postId, postManager: postManager)
-    )
-    _commentsViewModel = State(
-      wrappedValue: CommentsContainerView.ViewModel(
-        postId: postId,
-        postManager: postManager
-      )
-    )
+    _postQuery = Query(filter: Post.predicate(postId: postId))
   }
 
   var body: some View {
     let handlePostDeleted: () -> Void = {  // TODO: wtf is this?
       Task {
-        await postManager.deletePost(id: postId)
+        // TODO: impl
         dismiss()
       }
     }
 
     ScrollViewReader { proxy in
       ScrollView {
-        if case .loaded(let post) = viewModel.state {
+        if !postQuery.isEmpty, let post = postQuery.first {
           VStack {
             PostView(
               post: post,
               showAuthor: true,
               isStandalone: true,
-              postManager: postManager,
-              onLikeButtonTapped: { viewModel.toggleLike() },
-              onPostDeleted: handlePostDeleted
             )
             .allowsHitTesting(
               commentsViewModel.respondingToComment?.commentId == nil
@@ -55,7 +50,6 @@ struct StandalonePostView: View {
 
             CommentsContainerView(
               postId: postId,
-              postManager: postManager,
               viewModel: commentsViewModel,
               replyNamespace: replyNamespace,
               enableReplySwipeGesture: true,
@@ -82,31 +76,29 @@ struct StandalonePostView: View {
         commentsViewModel.pendingScrollCommentId = nil
       }
       .overlay {
-        switch viewModel.state {
-        case .idle, .loading:
-          ProgressView()
-            #if os(macOS)
-              .controlSize(.small)
-            #endif
-        case .loaded:
-          EmptyView()
-        case .failed(let error):
+        if let error {
           ErrorScreen(
-            errorString: error.localizedDescription,
+            errorString: error,
             source: "StandalonePostView",
             onRetry: {
-              async let post: () = viewModel.load()
+              async let post: () = loadPost()
               async let comments: () = commentsViewModel.loadComments()
 
               let _ = await (post, comments)
             }
           )
+        } else if isLoading {
+          ProgressView()
+            #if os(macOS)
+              .controlSize(.small)
+            #endif
+
         }
       }
       .scrollDismissesKeyboard(.interactively)
       .scrollDisabled(commentsViewModel.respondingToComment?.commentId != nil)
       .refreshable {
-        async let post: () = await viewModel.load(resetLoadingState: false)
+        async let post: () = await loadPost()
         async let comments: () = await commentsViewModel.loadComments(
           useLoadingState: false
         )
@@ -115,7 +107,8 @@ struct StandalonePostView: View {
         NotificationCenter.default.post(name: .userDidRefreshFeed, object: nil)
       }
       .task {
-        await viewModel.load()
+        // TODO: simultaneous fetch
+        await loadPost()
         await commentsViewModel.loadComments(useLoadingState: false)
       }
       .pageTitle("Post")
@@ -127,16 +120,16 @@ struct StandalonePostView: View {
         #endif
 
         ToolbarItem {
-          let post: ObservablePost? =
-            if case .loaded(let p) = viewModel.state { p } else { nil }
-          PostActionMenu(
-            post: post,
-            showAuthor: true,
-            onPostDeleted: handlePostDeleted,
-            onPostPinned: {},
-            onPostUnpinned: {}
-          ) {
-            Label("More", systemImage: "ellipsis.circle")
+          if let post = postQuery.first {
+            PostActionMenu(
+              post: post,
+              showAuthor: true,
+              onPostDeleted: handlePostDeleted,
+              onPostPinned: {},
+              onPostUnpinned: {}
+            ) {
+              Label("More", systemImage: "ellipsis.circle")
+            }
           }
         }
       }
@@ -148,14 +141,22 @@ struct StandalonePostView: View {
       }
     }
   }
+
+  private func loadPost() async {
+    let response = await PostService.getPostById(postId: self.postId)
+
+    switch response {
+    case .success(let success):
+      context.insert(Post.init(from: success))
+    case .failure(let error):
+      self.error = error.localizedDescription
+    }
+  }
 }
 
 #Preview {
   NavigationStack {
-    StandalonePostView(
-      postId: 4315,
-      postManager: PostStore(postService: MockPostService())
-    )
-    .environment(AuthManager())
+    StandalonePostView(postId: 4315)
+      .environment(AuthManager())
   }
 }

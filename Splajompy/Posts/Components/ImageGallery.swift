@@ -7,12 +7,13 @@ enum ImageLayoutPreference: String {
 }
 
 struct ImageGallery: View {
-  let images: [ImageDTO]
+  let images: [ImageModel]
 
   @State private var selectedImage: ImageItem? = nil
   @Namespace var animation
-  @AppStorage("image_layout_preference") private var imageLayoutPreference: ImageLayoutPreference =
-    .carousel
+  @AppStorage("image_layout_preference") private var imageLayoutPreference:
+    ImageLayoutPreference =
+      .carousel
 
   var body: some View {
     Group {
@@ -49,7 +50,7 @@ struct ImageGallery: View {
     #else
       .sheet(item: $selectedImage) { imageItem in
         ImagePager(
-          imageUrls: images.map { $0.imageBlobUrl },
+          imageUrls: images.map { $0.url },
           initialIndex: imageItem.id,
           onDismiss: { selectedImage = nil },
           namespace: animation
@@ -190,7 +191,7 @@ struct ImageGallery: View {
           topTrailing: topTrailing,
           animation: animation,
           onSelect: {
-            guard let url = URL(string: images[index].imageBlobUrl) else { return }
+            guard let url = URL(string: images[index].url) else { return }
             selectedImage = ImageItem(id: index, url: url)
           }
         )
@@ -201,7 +202,7 @@ struct ImageGallery: View {
 
 private struct GalleryImageCell: View {
   let index: Int
-  let image: ImageDTO
+  let image: ImageModel
   let width: CGFloat
   let height: CGFloat
   let topLeading: CGFloat
@@ -214,7 +215,7 @@ private struct GalleryImageCell: View {
   @State private var retryID = UUID()
 
   var body: some View {
-    if let url = URL(string: image.imageBlobUrl) {
+    if let url = URL(string: image.url) {
       LazyImage(url: url) { state in
         if let loadedImage = state.image {
           Button(action: onSelect) {
@@ -269,13 +270,16 @@ struct ImageItem: Identifiable {
 
 #Preview("Single Image") {
   let images = [
-    ImageDTO(
-      imageId: 1,
-      height: 800,
-      width: 600,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 0
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 1,
+          height: 800,
+          width: 600,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 0
+        )
     )
   ]
 
@@ -286,21 +290,27 @@ struct ImageItem: Identifiable {
 
 #Preview("2 Images") {
   let images = [
-    ImageDTO(
-      imageId: 1,
-      height: 800,
-      width: 600,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 0
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 1,
+          height: 800,
+          width: 600,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 0
+        )
     ),
-    ImageDTO(
-      imageId: 2,
-      height: 600,
-      width: 800,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 1
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 2,
+          height: 600,
+          width: 800,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 1
+        )
     ),
   ]
 
@@ -311,29 +321,38 @@ struct ImageItem: Identifiable {
 
 #Preview("3 Images") {
   let images = [
-    ImageDTO(
-      imageId: 1,
-      height: 800,
-      width: 600,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 0
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 1,
+          height: 800,
+          width: 600,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 0
+        )
     ),
-    ImageDTO(
-      imageId: 2,
-      height: 600,
-      width: 800,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 1
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 2,
+          height: 600,
+          width: 800,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 1
+        )
     ),
-    ImageDTO(
-      imageId: 3,
-      height: 800,
-      width: 600,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 2
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 3,
+          height: 800,
+          width: 600,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 2
+        )
     ),
   ]
 
@@ -344,37 +363,49 @@ struct ImageItem: Identifiable {
 
 #Preview("4 Images") {
   let images = [
-    ImageDTO(
-      imageId: 1,
-      height: 800,
-      width: 600,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 0
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 1,
+          height: 800,
+          width: 600,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 0
+        )
     ),
-    ImageDTO(
-      imageId: 2,
-      height: 600,
-      width: 800,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 1
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 2,
+          height: 600,
+          width: 800,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 1
+        )
     ),
-    ImageDTO(
-      imageId: 3,
-      height: 800,
-      width: 600,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 2
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 3,
+          height: 800,
+          width: 600,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 2
+        )
     ),
-    ImageDTO(
-      imageId: 4,
-      height: 600,
-      width: 800,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 3
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 4,
+          height: 600,
+          width: 800,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 3
+        )
     ),
   ]
 
@@ -385,45 +416,60 @@ struct ImageItem: Identifiable {
 
 #Preview("5 Images") {
   let images = [
-    ImageDTO(
-      imageId: 1,
-      height: 800,
-      width: 600,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 0
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 1,
+          height: 800,
+          width: 600,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 0
+        )
     ),
-    ImageDTO(
-      imageId: 2,
-      height: 600,
-      width: 800,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 1
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 2,
+          height: 600,
+          width: 800,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 1
+        )
     ),
-    ImageDTO(
-      imageId: 3,
-      height: 800,
-      width: 600,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 2
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 3,
+          height: 800,
+          width: 600,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 2
+        )
     ),
-    ImageDTO(
-      imageId: 4,
-      height: 600,
-      width: 800,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 3
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 4,
+          height: 600,
+          width: 800,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 3
+        )
     ),
-    ImageDTO(
-      imageId: 5,
-      height: 800,
-      width: 600,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
-      displayOrder: 4
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 4,
+          height: 600,
+          width: 800,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/1/9278fc8a-401b-4145-83bb-ef05d4d52632.jpeg",
+          displayOrder: 3
+        )
     ),
   ]
 
@@ -434,13 +480,16 @@ struct ImageItem: Identifiable {
 
 #Preview("Wide Image") {
   let images = [
-    ImageDTO(
-      imageId: 1,
-      height: 400,
-      width: 1200,
-      imageBlobUrl:
-        "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/6/59041497-5dfa-4a8d-b87d-7745bb59f953.jpg",
-      displayOrder: 0
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 1,
+          height: 400,
+          width: 1200,
+          imageBlobUrl:
+            "https://splajompy-bucket.nyc3.cdn.digitaloceanspaces.com/development/posts/6/59041497-5dfa-4a8d-b87d-7745bb59f953.jpg",
+          displayOrder: 0
+        )
     )
   ]
 

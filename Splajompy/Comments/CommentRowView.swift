@@ -35,8 +35,12 @@ struct CommentRow: View {
       }
 
       if let images = comment.images {
-        ImageGallery(images: images)
-          .frame(maxWidth: .infinity, maxHeight: 300, alignment: .leading)
+        ImageGallery(
+          images: images.map {
+            ImageModel(from: $0)
+          }
+        )
+        .frame(maxWidth: .infinity, maxHeight: 300, alignment: .leading)
       }
 
       Text(comment.richContent)

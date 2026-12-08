@@ -10,8 +10,8 @@ http:
     type: json
     data: |-
       {
-          "identifier": "wesleynw",
-          "code": "462799"
+        "identifier": "wesleynw",
+        "code": "462799"
       }
   auth: inherit
 

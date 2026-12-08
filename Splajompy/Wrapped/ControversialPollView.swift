@@ -6,7 +6,7 @@ struct ControversialPollView: View {
   @Environment(AuthManager.self) private var authManager
   @State private var isShowingIntroText: Bool = true
   @State private var isShowingContinueButton: Bool = false
-  @State private var modifiedPoll: Poll?
+  @State private var modifiedPoll: PollDTO?
 
   var body: some View {
     ZStack {
@@ -28,7 +28,7 @@ struct ControversialPollView: View {
         if !isShowingIntroText {
           if let poll = modifiedPoll {
             PollView(
-              poll: poll,
+              poll: Poll(from: poll),
               authorId: authManager.currentUser?.userId ?? 0,  // TODO: no null coalesce
               onVote: { _ in }
             )

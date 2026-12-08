@@ -78,8 +78,8 @@ struct Mocks {
     displayProperties: UserDisplayProperties(fontChoiceId: 1)
   )
 
-  static let post1 = DetailedPost(
-    post: Post(
+  static let post1 = PostDTO(
+    post: BasicPost(
       postId: 2000,
       userId: 1,
       text:
@@ -149,14 +149,14 @@ struct Mocks {
       FavoriteUserData(user: testPublicUser1, proportion: 30.1238921738921),
     ],
     totalWordCount: 18356,
-    controversialPoll: Poll(
+    controversialPoll: PollDTO(
       title: "should i add polls?",
       voteTotal: 14,
       currentUserVote: 2,
       options: [
-        PollOption(title: "yes 😛", voteTotal: 8),
-        PollOption(title: "i thought you’d never ask", voteTotal: 4),
-        PollOption(title: "is the sky blue?", voteTotal: 2),
+        PollOptionDTO(title: "yes 😛", voteTotal: 8),
+        PollOptionDTO(title: "i thought you’d never ask", voteTotal: 4),
+        PollOptionDTO(title: "is the sky blue?", voteTotal: 2),
       ]
     ),
     generatedUtc: Date()

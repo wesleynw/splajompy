@@ -58,10 +58,10 @@ class MockNotificationService: @unchecked Sendable, NotificationServiceProtocol 
         imageWidth: 500,
         imageHeight: 500,
         facets: [
-          Facet(type: "mention", userId: 25, indexStart: 0, indexEnd: 5)
+          FacetDTO(type: "mention", userId: 25, indexStart: 0, indexEnd: 5)
         ],
         notificationType: "like",
-        post: Post(
+        post: BasicPost(
           postId: 2001,
           userId: 6,
           text: "just discovered this amazing coffee shop",
@@ -85,16 +85,16 @@ class MockNotificationService: @unchecked Sendable, NotificationServiceProtocol 
         imageWidth: 0,
         imageHeight: 0,
         facets: [
-          Facet(type: "mention", userId: 6, indexStart: 0, indexEnd: 7)
+          FacetDTO(type: "mention", userId: 6, indexStart: 0, indexEnd: 7)
         ],
         notificationType: "mention",
-        post: Post(
+        post: BasicPost(
           postId: 2003,
           userId: 1,
           text: "@wesley you up rn?",
           createdAt: baseDate.addingTimeInterval(-10800),
           facets: [
-            Facet(type: "mention", userId: 6, indexStart: 0, indexEnd: 7)
+            FacetDTO(type: "mention", userId: 6, indexStart: 0, indexEnd: 7)
           ]
         ),
         comment: nil
@@ -114,10 +114,10 @@ class MockNotificationService: @unchecked Sendable, NotificationServiceProtocol 
         imageWidth: 500,
         imageHeight: 500,
         facets: [
-          Facet(type: "mention", userId: 103, indexStart: 0, indexEnd: 11)
+          FacetDTO(type: "mention", userId: 103, indexStart: 0, indexEnd: 11)
         ],
         notificationType: "like",
-        post: Post(
+        post: BasicPost(
           postId: 2004,
           userId: 15,
           text: "weekend farmers market haul",
@@ -147,10 +147,10 @@ class MockNotificationService: @unchecked Sendable, NotificationServiceProtocol 
         imageWidth: 500,
         imageHeight: 500,
         facets: [
-          Facet(type: "mention", userId: 112, indexStart: 0, indexEnd: 9)
+          FacetDTO(type: "mention", userId: 112, indexStart: 0, indexEnd: 9)
         ],
         notificationType: "like",
-        post: Post(
+        post: BasicPost(
           postId: 2001,
           userId: 6,
           text: "just discovered this amazing coffee shop",
@@ -174,10 +174,10 @@ class MockNotificationService: @unchecked Sendable, NotificationServiceProtocol 
         imageWidth: 0,
         imageHeight: 0,
         facets: [
-          Facet(type: "mention", userId: 97, indexStart: 0, indexEnd: 6)
+          FacetDTO(type: "mention", userId: 97, indexStart: 0, indexEnd: 6)
         ],
         notificationType: "comment",
-        post: Post(
+        post: BasicPost(
           postId: 2005,
           userId: 30,
           text: "thoughts on the new season finale?",
@@ -226,7 +226,7 @@ class MockNotificationService: @unchecked Sendable, NotificationServiceProtocol 
         imageWidth: 0,
         imageHeight: 0,
         facets: [
-          Facet(type: "mention", userId: 113, indexStart: 0, indexEnd: 5)
+          FacetDTO(type: "mention", userId: 113, indexStart: 0, indexEnd: 5)
         ],
         notificationType: "announcement",
         post: nil,

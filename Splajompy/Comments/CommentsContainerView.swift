@@ -2,7 +2,6 @@ import SwiftUI
 
 struct CommentsContainerView: View {
   var postId: Int
-  var postManager: PostStore
   var replyNamespace: Namespace.ID
   var enableReplySwipeGesture: Bool
 
@@ -10,23 +9,20 @@ struct CommentsContainerView: View {
 
   init(
     postId: Int,
-    postManager: PostStore,
     scrollProxy: ScrollViewProxy? = nil,
     replyNamespace: Namespace.ID,
     enableReplySwipeGesture: Bool = false
   ) {
     self.postId = postId
     _viewModel = State(
-      wrappedValue: ViewModel(postId: postId, postManager: postManager)
+      wrappedValue: ViewModel(postId: postId)
     )
-    self.postManager = postManager
     self.replyNamespace = replyNamespace
     self.enableReplySwipeGesture = enableReplySwipeGesture
   }
 
   init(
     postId: Int,
-    postManager: PostStore,
     scrollProxy: ScrollViewProxy? = nil,
     viewModel: ViewModel,
     replyNamespace: Namespace.ID,
@@ -34,7 +30,6 @@ struct CommentsContainerView: View {
   ) {
     self.postId = postId
     _viewModel = State(wrappedValue: viewModel)
-    self.postManager = postManager
     self.replyNamespace = replyNamespace
     self.enableReplySwipeGesture = enableReplySwipeGesture
   }
@@ -129,15 +124,12 @@ struct CommentsContainerView: View {
   let mockViewModel = CommentsContainerView.ViewModel(
     postId: 1,
     service: MockCommentService(),
-    postManager: PostStore()
   )
 
-  let postManager = PostStore()
 
   NavigationStack {
     CommentsContainerView(
       postId: 1,
-      postManager: postManager,
       viewModel: mockViewModel,
       replyNamespace: namespace
     )
@@ -151,14 +143,11 @@ struct CommentsContainerView: View {
   let mockViewModel = CommentsContainerView.ViewModel(
     postId: 1,
     service: MockCommentService_Loading(),
-    postManager: PostStore()
   )
 
-  let postManager = PostStore()
 
   CommentsContainerView(
     postId: 1,
-    postManager: postManager,
     viewModel: mockViewModel,
     replyNamespace: namespace,
   )
@@ -171,14 +160,11 @@ struct CommentsContainerView: View {
   let mockViewModel = CommentsContainerView.ViewModel(
     postId: 1,
     service: MockCommentService_Empty(),
-    postManager: PostStore()
   )
 
-  let postManager = PostStore()
 
   CommentsContainerView(
     postId: 1,
-    postManager: postManager,
     viewModel: mockViewModel,
     replyNamespace: namespace,
   )
@@ -190,15 +176,12 @@ struct CommentsContainerView: View {
 
   let mockViewModel = CommentsContainerView.ViewModel(
     postId: 1,
-    service: MockCommentService_Error(),
-    postManager: PostStore()
+    service: MockCommentService_Error()
   )
 
-  let postManager = PostStore()
 
   CommentsContainerView(
     postId: 1,
-    postManager: postManager,
     viewModel: mockViewModel,
     replyNamespace: namespace,
   )
@@ -211,15 +194,12 @@ struct CommentsContainerView: View {
   let mockViewModel = CommentsContainerView.ViewModel(
     postId: 3,
     service: MockCommentService(),
-    postManager: PostStore()
   )
 
-  let postManager = PostStore()
 
   NavigationStack {
     CommentsContainerView(
       postId: 3,
-      postManager: postManager,
       viewModel: mockViewModel,
       replyNamespace: namespace,
     )

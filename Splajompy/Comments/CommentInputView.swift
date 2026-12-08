@@ -241,16 +241,14 @@ struct CommentInputView: View {
 #Preview {
   CommentInputView(
     viewModel: CommentsContainerView.ViewModel(
-      postId: 1,
-      postManager: PostStore()
+      postId: 1
     )
   )
 }
 
 #Preview("responding to comment") {
   let viewModel = CommentsContainerView.ViewModel(
-    postId: 1,
-    postManager: PostStore()
+    postId: 1
   )
   viewModel.stageCommentReply(to: Mocks.comment1)
 

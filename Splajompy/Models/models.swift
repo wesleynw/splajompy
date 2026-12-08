@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 struct UserDisplayProperties: Codable, Equatable {
   let fontChoiceId: Int?
@@ -76,67 +77,50 @@ struct ImageDTO: Decodable, Equatable {
   let displayOrder: Int
 }
 
-struct Facet: Decodable {
+@Model class ImageModel {
+  @Attribute(.unique) var id: Int
+  var height: Int
+  var width: Int
+  var url: String
+  var displayOrder: Int
+
+  init(from dto: ImageDTO) {
+    self.id = dto.imageId
+    self.height = dto.height
+    self.width = dto.width
+    self.url = dto.imageBlobUrl
+    self.displayOrder = dto.displayOrder
+  }
+}
+
+struct FacetDTO: Decodable {
   let type: String
   let userId: Int
   let indexStart: Int
   let indexEnd: Int
 }
 
+@Model class Facet {
+  var type: String
+  var userId: Int
+  var indexStart: Int
+  var indexEnd: Int
+  
+  var post: Post?
+  
+  init(from dto: FacetDTO) {
+    self.type = dto.type
+    self.userId = dto.userId
+    self.indexStart = dto.indexStart
+    self.indexEnd = dto.indexEnd
+  }
+}
+
 // For sane string replacement when inserting mentions, sort facets such that facets that occur at the end of the post text are processed first.
-extension Facet: Comparable {
-  static func < (lhs: Facet, rhs: Facet) -> Bool {
+extension FacetDTO: Comparable {
+  static func < (lhs: FacetDTO, rhs: FacetDTO) -> Bool {
     return lhs.indexStart > rhs.indexStart
   }
-}
-
-struct Post: Decodable, Equatable {
-  let postId: Int
-  let userId: Int
-  let text: String?
-  let createdAt: Date
-  let facets: [Facet]?
-  var visibility: VisibilityType = .everyone
-
-  var richContent: AttributedString? {
-    guard let text, !text.isEmpty else { return nil }
-
-    // TODO: the null coalescing here is dumb
-    let markdown = generateAttributedStringUsingFacets(
-      text,
-      facets: self.facets ?? []
-    )
-
-    do {
-      return try AttributedString(
-        markdown: markdown,
-        options: AttributedString.MarkdownParsingOptions(
-          interpretedSyntax: .inlineOnlyPreservingWhitespace
-        )
-      )
-    } catch {
-      return AttributedString(text)
-    }
-  }
-}
-
-struct RelevantLike: Decodable, Equatable {
-  let username: String
-  let userId: Int
-}
-
-struct DetailedPost: Decodable, Equatable, Identifiable {
-  var post: Post
-  var user: PublicUser
-  var isLiked: Bool
-  var commentCount: Int
-  var images: [ImageDTO]?
-  var relevantLikes: [RelevantLike]
-  var hasOtherLikes: Bool
-  var poll: Poll?
-  var isPinned: Bool
-
-  var id: Int { post.postId }
 }
 
 struct PollCreationRequest: Encodable {
@@ -144,16 +128,40 @@ struct PollCreationRequest: Encodable {
   let options: [String]
 }
 
-struct Poll: Decodable, Equatable {
+struct PollDTO: Decodable {
   let title: String
   var voteTotal: Int
   var currentUserVote: Int?
-  var options: [PollOption]
+  var options: [PollOptionDTO]
 }
 
-struct PollOption: Decodable, Equatable {
+@Model class Poll {
+  var title: String
+  var voteTotal: Int
+  var currentUserVote: Int?
+  var options: [PollOption]
+
+  init(from dto: PollDTO) {
+    self.title = dto.title
+    self.voteTotal = dto.voteTotal
+    self.currentUserVote = dto.currentUserVote
+    self.options = dto.options.map(PollOption.init)
+  }
+}
+
+struct PollOptionDTO: Decodable {
   let title: String
   var voteTotal: Int
+}
+
+@Model class PollOption {
+  var title: String
+  var voteTotal: Int
+
+  init(from pollOption: PollOptionDTO) {
+    self.title = pollOption.title
+    self.voteTotal = pollOption.voteTotal
+  }
 }
 
 struct AppStatistics: Decodable {
@@ -179,7 +187,7 @@ struct DetailedComment: Identifiable, Decodable, Equatable {
   let text: String
   let createdAt: Date
   let user: PublicUser
-  let facets: [Facet]?
+  let facets: [FacetDTO]?
   let images: [ImageDTO]?
   var isLiked: Bool
   var children: [DetailedComment]?

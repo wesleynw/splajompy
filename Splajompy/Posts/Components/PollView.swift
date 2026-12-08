@@ -120,20 +120,20 @@ struct PollView: View {
 }
 
 #Preview {
-  @Previewable @State var poll: Poll = Poll(
+  @Previewable @State var poll: PollDTO = PollDTO(
     title: "Test Poll",
     voteTotal: 0,
     currentUserVote: nil,
     options: [
-      PollOption(title: "Option A", voteTotal: 0),
-      PollOption(title: "Option B", voteTotal: 0),
-      PollOption(title: "Option C", voteTotal: 0),
+      PollOptionDTO(title: "Option A", voteTotal: 0),
+      PollOptionDTO(title: "Option B", voteTotal: 0),
+      PollOptionDTO(title: "Option C", voteTotal: 0),
     ]
   )
 
   VStack {
     PollView(
-      poll: poll,
+      poll: Poll(from: poll),
       authorId: 0,
       onVote: { option in
         poll.options[option].voteTotal += 1

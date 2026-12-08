@@ -1,7 +1,7 @@
 import Foundation
 
 final class MockPostStore: @unchecked Sendable {
-  var posts: [Int: DetailedPost]
+  var posts: [Int: PostDTO]
   var deletedPostIds: Set<Int> = []
   var pinnedPostId: Int? = nil
 
@@ -9,8 +9,8 @@ final class MockPostStore: @unchecked Sendable {
     let baseDate = Date()
 
     self.posts = [
-      0: DetailedPost(
-        post: Post(
+      0: PostDTO(
+        post: BasicPost(
           postId: 0,
           userId: 151,
           text:
@@ -30,15 +30,15 @@ final class MockPostStore: @unchecked Sendable {
         commentCount: 0,
         images: [],
         relevantLikes: [
-          RelevantLike(username: "sydknee", userId: 231),
-          RelevantLike(username: "freakoftheweek", userId: 43),
+          RelevantLikeDTO(username: "sydknee", userId: 231),
+          RelevantLikeDTO(username: "freakoftheweek", userId: 43),
         ],
         hasOtherLikes: false,
         isPinned: false
       ),
 
-      4423: DetailedPost(
-        post: Post(
+      4423: PostDTO(
+        post: BasicPost(
           postId: 4423,
           userId: 179,
           text:
@@ -58,15 +58,15 @@ final class MockPostStore: @unchecked Sendable {
         commentCount: 4,
         images: [],
         relevantLikes: [
-          RelevantLike(username: "bessbb", userId: 139),
-          RelevantLike(username: "freakoftheweek", userId: 43),
+          RelevantLikeDTO(username: "bessbb", userId: 139),
+          RelevantLikeDTO(username: "freakoftheweek", userId: 43),
         ],
         hasOtherLikes: false,
         isPinned: false
       ),
 
-      4107: DetailedPost(
-        post: Post(
+      4107: PostDTO(
+        post: BasicPost(
           postId: 4107,
           userId: 231,
           text: "Chickpeas.",
@@ -85,23 +85,23 @@ final class MockPostStore: @unchecked Sendable {
         commentCount: 6,
         images: [],
         relevantLikes: [
-          RelevantLike(username: "freakoftheweek", userId: 43)
+          RelevantLikeDTO(username: "freakoftheweek", userId: 43)
         ],
         hasOtherLikes: false,
-        poll: Poll(
+        poll: PollDTO(
           title: "Chickpeas",
           voteTotal: 24,
           currentUserVote: 0,
           options: [
-            PollOption(title: "Hot", voteTotal: 21),
-            PollOption(title: "Not", voteTotal: 3),
+            PollOptionDTO(title: "Hot", voteTotal: 21),
+            PollOptionDTO(title: "Not", voteTotal: 3),
           ]
         ),
         isPinned: false
       ),
 
-      4705: DetailedPost(
-        post: Post(
+      4705: PostDTO(
+        post: BasicPost(
           postId: 4705,
           userId: 6,
           text: "oh my god they finally fixed it",
@@ -129,15 +129,15 @@ final class MockPostStore: @unchecked Sendable {
           )
         ],
         relevantLikes: [
-          RelevantLike(username: "milesperhour", userId: 151),
-          RelevantLike(username: "dramajompxx", userId: 169),
+          RelevantLikeDTO(username: "milesperhour", userId: 151),
+          RelevantLikeDTO(username: "dramajompxx", userId: 169),
         ],
         hasOtherLikes: false,
         isPinned: false
       ),
 
-      4570: DetailedPost(
-        post: Post(
+      4570: PostDTO(
+        post: BasicPost(
           postId: 4570,
           userId: 6,
           text:
@@ -157,21 +157,21 @@ final class MockPostStore: @unchecked Sendable {
         commentCount: 2,
         images: [],
         relevantLikes: [
-          RelevantLike(username: "palomitas", userId: 48),
-          RelevantLike(username: "irigoob", userId: 97),
+          RelevantLikeDTO(username: "palomitas", userId: 48),
+          RelevantLikeDTO(username: "irigoob", userId: 97),
         ],
         hasOtherLikes: false,
         isPinned: false
       ),
 
-      2003: DetailedPost(
-        post: Post(
+      2003: PostDTO(
+        post: BasicPost(
           postId: 2003,
           userId: 1,
           text: "@sophie you up rn? need to show you something wild",
           createdAt: baseDate.addingTimeInterval(-10800),
           facets: [
-            Facet(type: "mention", userId: 6, indexStart: 0, indexEnd: 7)
+            FacetDTO(type: "mention", userId: 6, indexStart: 0, indexEnd: 7)
           ]
         ),
         user: PublicUser(
@@ -190,8 +190,8 @@ final class MockPostStore: @unchecked Sendable {
         isPinned: false
       ),
 
-      2004: DetailedPost(
-        post: Post(
+      2004: PostDTO(
+        post: BasicPost(
           postId: 2004,
           userId: 15,
           text:
@@ -220,14 +220,14 @@ final class MockPostStore: @unchecked Sendable {
           )
         ],
         relevantLikes: [
-          RelevantLike(username: "splazackly", userId: 103)
+          RelevantLikeDTO(username: "splazackly", userId: 103)
         ],
         hasOtherLikes: false,
         isPinned: false
       ),
 
-      2005: DetailedPost(
-        post: Post(
+      2005: PostDTO(
+        post: BasicPost(
           postId: 2005,
           userId: 30,
           text:
@@ -247,14 +247,14 @@ final class MockPostStore: @unchecked Sendable {
         commentCount: 5,
         images: nil,
         relevantLikes: [
-          RelevantLike(username: "elena", userId: 97)
+          RelevantLikeDTO(username: "elena", userId: 97)
         ],
         hasOtherLikes: false,
         isPinned: false
       ),
 
-      2006: DetailedPost(
-        post: Post(
+      2006: PostDTO(
+        post: BasicPost(
           postId: 2006,
           userId: 120,
           text:
@@ -278,8 +278,8 @@ final class MockPostStore: @unchecked Sendable {
         isPinned: false
       ),
 
-      2007: DetailedPost(
-        post: Post(
+      2007: PostDTO(
+        post: BasicPost(
           postId: 2007,
           userId: 25,
           text:
@@ -305,45 +305,45 @@ final class MockPostStore: @unchecked Sendable {
     ]
   }
 
-  func getPostsByUserId(_ userId: Int) -> [DetailedPost] {
+  func getPostsByUserId(_ userId: Int) -> [PostDTO] {
     return posts.values.filter {
       $0.user.userId == userId && !deletedPostIds.contains($0.post.postId)
     }
     .sorted { $0.post.createdAt > $1.post.createdAt }
   }
 
-  func getAllPosts() -> [DetailedPost] {
+  func getAllPosts() -> [PostDTO] {
     return posts.values.filter { !deletedPostIds.contains($0.post.postId) }
       .sorted { $0.post.createdAt > $1.post.createdAt }
   }
 }
 
 struct MockPostService: PostServiceProtocol {
-  private let store = MockPostStore()
+  static let store = MockPostStore()
 
-  func getPostById(postId: Int) async -> Result<DetailedPost, Error> {
+  static func getPostById(postId: Int) async -> Result<PostDTO, Error> {
     try? await Task.sleep(nanoseconds: 300_000_000)
 
-    if store.deletedPostIds.contains(postId) {
+    if MockPostService.store.deletedPostIds.contains(postId) {
       return .failure(APIErrorMessage(message: "Post not found"))
     }
 
-    if let post = store.posts[postId] {
+    if let post = MockPostService.store.posts[postId] {
       return .success(post)
     } else {
       return .failure(APIErrorMessage(message: "Post not found"))
     }
   }
 
-  func getPostsForFeedCursor(
+  static func getPostsForFeedCursor(
     feedType: FeedType,
     userId: Int? = nil,
     beforeTimestamp: Date?,
     limit: Int
-  ) async -> Result<[DetailedPost], Error> {
+  ) async -> Result<[PostDTO], Error> {
     try? await Task.sleep(nanoseconds: 500_000_000)
 
-    let allPosts: [DetailedPost]
+    let allPosts: [PostDTO]
 
     switch feedType {
     case .all:
@@ -365,7 +365,7 @@ struct MockPostService: PostServiceProtocol {
     let sortedPosts = allPosts.sorted { $0.post.createdAt > $1.post.createdAt }
 
     // Filter by timestamp if provided
-    let filteredPosts: [DetailedPost]
+    let filteredPosts: [PostDTO]
     if let beforeTimestamp = beforeTimestamp {
       filteredPosts = sortedPosts.filter { $0.post.createdAt < beforeTimestamp }
     } else {
@@ -381,13 +381,13 @@ struct MockPostService: PostServiceProtocol {
   > {
     try? await Task.sleep(nanoseconds: 200_000_000)
 
-    if store.deletedPostIds.contains(postId) {
+    if MockPostService.store.deletedPostIds.contains(postId) {
       return .failure(APIErrorMessage(message: "Post not found"))
     }
 
-    if var post = store.posts[postId] {
+    if var post = MockPostService.store.posts[postId] {
       post.isLiked = !isLiked
-      store.posts[postId] = post
+      MockPostService.store.posts[postId] = post
       return .success(())
     } else {
       return .failure(APIErrorMessage(message: "Post not found"))
@@ -397,8 +397,8 @@ struct MockPostService: PostServiceProtocol {
   func deletePost(postId: Int) async -> Result<Void, Error> {
     try? await Task.sleep(nanoseconds: 300_000_000)
 
-    if store.posts[postId] != nil {
-      store.deletedPostIds.insert(postId)
+    if MockPostService.store.posts[postId] != nil {
+      MockPostService.store.deletedPostIds.insert(postId)
       return .success(())
     } else {
       return .failure(APIErrorMessage(message: "Post not found"))
@@ -408,15 +408,15 @@ struct MockPostService: PostServiceProtocol {
   func reportPost(postId: Int) async -> Result<Void, Error> {
     try? await Task.sleep(nanoseconds: 300_000_000)
 
-    if store.posts[postId] != nil {
+    if MockPostService.store.posts[postId] != nil {
       return .success(())
     } else {
       return .failure(APIErrorMessage(message: "Post not found"))
     }
   }
 
-  func voteOnPostPoll(postId: Int, optionIndex: Int) async -> Result<
-    Void, Error
+  static func voteOnPostPoll(postId: Int, optionIndex: Int) async -> Result<
+    Void, any Error
   > {
     // TODO: implementation
     return .success(())
@@ -425,23 +425,23 @@ struct MockPostService: PostServiceProtocol {
   func pinPost(postId: Int) async -> Result<Void, Error> {
     try? await Task.sleep(nanoseconds: 300_000_000)
 
-    if store.deletedPostIds.contains(postId) {
+    if MockPostService.store.deletedPostIds.contains(postId) {
       return .failure(APIErrorMessage(message: "Post not found"))
     }
 
-    if var post = store.posts[postId] {
+    if var post = MockPostService.store.posts[postId] {
       // Update previous pinned post if any
-      if let previousPinnedId = store.pinnedPostId,
-        var previousPost = store.posts[previousPinnedId]
+      if let previousPinnedId = MockPostService.store.pinnedPostId,
+        var previousPost = MockPostService.store.posts[previousPinnedId]
       {
         previousPost.isPinned = false
-        store.posts[previousPinnedId] = previousPost
+        MockPostService.store.posts[previousPinnedId] = previousPost
       }
 
       // Pin new post
       post.isPinned = true
-      store.posts[postId] = post
-      store.pinnedPostId = postId
+      MockPostService.store.posts[postId] = post
+      MockPostService.store.pinnedPostId = postId
 
       return .success(())
     } else {
@@ -452,12 +452,12 @@ struct MockPostService: PostServiceProtocol {
   func unpinPost() async -> Result<Void, Error> {
     try? await Task.sleep(nanoseconds: 300_000_000)
 
-    if let pinnedId = store.pinnedPostId,
-      var post = store.posts[pinnedId]
+    if let pinnedId = MockPostService.store.pinnedPostId,
+      var post = MockPostService.store.posts[pinnedId]
     {
       post.isPinned = false
-      store.posts[pinnedId] = post
-      store.pinnedPostId = nil
+      MockPostService.store.posts[pinnedId] = post
+      MockPostService.store.pinnedPostId = nil
       return .success(())
     }
 

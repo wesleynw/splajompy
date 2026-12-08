@@ -13,11 +13,11 @@ struct Notification: Identifiable, Decodable, Equatable {
   let imageBlob: String?
   let imageWidth: Int?
   let imageHeight: Int?
-  let facets: [Facet]?
+  let facets: [FacetDTO]?
   let notificationType: String
   var hasNotificationActors: Bool? = nil
 
-  var post: Post?
+  var post: BasicPost?
   var comment: Comment?
 
   var id: Int { notificationId }

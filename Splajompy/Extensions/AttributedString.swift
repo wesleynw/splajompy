@@ -1,6 +1,6 @@
 import SwiftUI
 
-func generateAttributedStringUsingFacets(_ input: String, facets: [Facet]) -> String {
+func generateAttributedStringUsingFacets(_ input: String, facets: [FacetDTO]) -> String {
   var output = input
 
   for facet in facets.sorted(by: { $0.indexStart > $1.indexStart }) {

@@ -1,38 +1,15 @@
 import PostHog
+import SwiftData
 import SwiftUI
 
 struct PostView: View {
-  @Bindable var post: ObservablePost
+  var post: Post
   var showAuthor: Bool = true
   var isStandalone: Bool = false
-  var postManager: PostStore
-
-  var onLikeButtonTapped: () -> Void
-  var onPostDeleted: () -> Void
-  var onPostPinned: (() -> Void)?
-  var onPostUnpinned: (() -> Void)?
-
-  init(
-    post: ObservablePost,
-    showAuthor: Bool = true,
-    isStandalone: Bool = false,
-    postManager: PostStore,
-    onLikeButtonTapped: @escaping () -> Void,
-    onPostDeleted: @escaping () -> Void,
-    onPostPinned: (() -> Void)? = nil,
-    onPostUnpinned: (() -> Void)? = nil
-  ) {
-    self.post = post
-    self.showAuthor = showAuthor
-    self.isStandalone = isStandalone
-    self.postManager = postManager
-    self.onLikeButtonTapped = onLikeButtonTapped
-    self.onPostDeleted = onPostDeleted
-    self.onPostPinned = onPostPinned
-    self.onPostUnpinned = onPostUnpinned
-  }
 
   @State private var isPresentingCommentsSheet: Bool = false
+
+  @Environment(\.modelContext) var context: ModelContext
 
   var body: some View {
     Group {
@@ -46,7 +23,7 @@ struct PostView: View {
       }
     }
     .sheet(isPresented: $isPresentingCommentsSheet) {
-      CommentsSheetView(postId: post.post.postId, postManager: postManager)
+      CommentsSheetView(postId: post.id)
         .postHogScreenView()
     }
   }
@@ -57,9 +34,6 @@ struct PostView: View {
         .padding(.bottom, 4)
 
       VStack(alignment: .leading, spacing: 10) {
-
-        PostVisibilityIndicator(visibility: post.post.visibility)
-
         if showAuthor {
           authorHeader
         }
@@ -125,7 +99,7 @@ struct PostView: View {
 
   @ViewBuilder
   private var postTextContent: some View {
-    if let content = post.post.richContent {
+    if let content = post.richContent {
       Text(content)
         .tint(.accent)  // needed for mentions/links on macos
         .lineLimit(nil)
@@ -149,7 +123,25 @@ struct PostView: View {
         authorId: post.user.userId,
         onVote: { option in
           Task {
-            await postManager.voteInPoll(postId: post.id, optionIndex: option)
+            // optimistic update
+            if let poll = post.poll, poll.options.count > option {
+              post.poll?.voteTotal += 1
+              post.poll?.options[option].voteTotal += 1
+              post.poll?.currentUserVote = option
+
+              let result = await PostService.voteOnPostPoll(
+                postId: post.id,
+                optionIndex: option
+              )
+
+              // don't catastrophically fail
+              if case .failure(_) = result {
+                // revert update
+                post.poll?.voteTotal -= 1
+                post.poll?.options[option].voteTotal -= 1
+                post.poll?.currentUserVote = nil
+              }
+            }
           }
         }
       )
@@ -168,7 +160,7 @@ struct PostView: View {
     HStack(alignment: .center) {
       TimelineView(.periodic(from: .now, by: 5)) { _ in
         Text(
-          post.post.createdAt
+          post.createdAt
             .formatted(.relative(presentation: .named))
         )
         .font(SFont.sized(to: .callout, weight: .bold))
@@ -188,9 +180,6 @@ struct PostView: View {
         PostActionMenu(
           post: post,
           showAuthor: showAuthor,
-          onPostDeleted: onPostDeleted,
-          onPostPinned: onPostPinned,
-          onPostUnpinned: onPostUnpinned
         ) {
           Image(systemName: "ellipsis")
             .font(.system(size: 22))
@@ -245,10 +234,7 @@ struct PostView: View {
           .padding(.horizontal, 4)
       }
 
-      LikeButtonView(
-        isLiked: $post.isLiked,
-        onLikeButtonTapped: onLikeButtonTapped
-      )
+      LikeButtonView(post: post)
     }
     .frame(height: 35)
   }
@@ -256,8 +242,8 @@ struct PostView: View {
 }
 
 #Preview {
-  let post = DetailedPost(
-    post: Post(
+  let post = PostDTO(
+    post: BasicPost(
       postId: 123,
       userId: 456,
       text:
@@ -281,14 +267,7 @@ struct PostView: View {
   )
 
   NavigationStack {
-    PostView(
-      post: ObservablePost(from: post),
-      postManager: PostStore(),
-      onLikeButtonTapped: {},
-      onPostDeleted: {},
-      onPostPinned: {},
-      onPostUnpinned: {}
-    )
-    .environment(AuthManager())
+    PostView(post: Post(from: post))
+      .environment(AuthManager())
   }
 }

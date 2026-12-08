@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct CurrentUserView: View {
-  var postManager: PostStore
   @Environment(AuthManager.self) private var authManager
 
   var body: some View {
@@ -9,7 +8,6 @@ struct CurrentUserView: View {
       UserView(
         userId: currentUser.userId,
         username: currentUser.username,
-        postManager: postManager,
         isProfileTab: true
       )
       #if os(iOS)

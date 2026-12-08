@@ -30,7 +30,7 @@ struct MostLikedPostView: View {
             .padding()
 
           //          PostView(
-          //            post: ObservablePost(from: data.mostLikedPost),
+          //            post: Post(from: data.mostLikedPost),
           //          )
         }
         .onAppear {
