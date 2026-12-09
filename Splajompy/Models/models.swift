@@ -13,12 +13,11 @@ struct CurrentUserModel: Codable {
   let name: String?
 }
 
-struct PublicUser: Decodable, Identifiable, Equatable {
+struct PublicUserDTO: Decodable, Identifiable, Equatable {
   let userId: Int
   let username: String
   let createdAt: Date
   let name: String?
-  let isVerified: Bool
   let displayProperties: UserDisplayProperties?
   let isFriend: Bool?
 
@@ -29,7 +28,6 @@ struct PublicUser: Decodable, Identifiable, Equatable {
     username: String,
     createdAt: Date,
     name: String?,
-    isVerified: Bool,
     displayProperties: UserDisplayProperties?,
     isFriend: Bool? = nil
   ) {
@@ -37,7 +35,6 @@ struct PublicUser: Decodable, Identifiable, Equatable {
     self.username = username
     self.createdAt = createdAt
     self.name = name
-    self.isVerified = isVerified
     self.displayProperties = displayProperties
     self.isFriend = isFriend
   }
@@ -47,7 +44,6 @@ struct PublicUser: Decodable, Identifiable, Equatable {
     self.username = detailedUser.username
     self.createdAt = detailedUser.createdAt
     self.name = detailedUser.name
-    self.isVerified = detailedUser.isVerified
     self.displayProperties = detailedUser.displayProperties
     self.isFriend = detailedUser.isFriend
   }
@@ -58,9 +54,32 @@ struct PublicUser: Decodable, Identifiable, Equatable {
       username: user.username,
       createdAt: user.createdAt,
       name: user.name,
-      isVerified: user.isVerified,
       displayProperties: user.displayProperties
     )
+  }
+}
+
+@Model class PublicUser {
+  var id: Int
+  var username: String
+  var createdAt: Date
+  var name: String?
+  var displayProperties: UserDisplayProperties?
+  
+  init(from dto: PublicUserDTO) {
+    self.id = dto.userId
+    self.username = dto.username
+    self.createdAt = dto.createdAt
+    self.name = dto.name
+    self.displayProperties = dto.displayProperties
+  }
+  
+  init(from user: User) {
+    self.id = user.id
+    self.username = user.username
+    self.createdAt = user.createdAt
+    self.name = user.name
+    self.displayProperties = user.displayProperties
   }
 }
 
@@ -186,7 +205,7 @@ struct DetailedComment: Identifiable, Decodable, Equatable {
   let userId: Int
   let text: String
   let createdAt: Date
-  let user: PublicUser
+  let user: PublicUserDTO
   let facets: [FacetDTO]?
   let images: [ImageDTO]?
   var isLiked: Bool

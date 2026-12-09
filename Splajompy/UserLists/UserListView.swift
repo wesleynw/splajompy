@@ -130,7 +130,7 @@ struct UserListView: View {
       NavigationStack {
         SearchView(onUserSelected: { selectedUser in
           // don't allow adding self
-          guard selectedUser.userId != viewModel.identifier else { return }
+          guard selectedUser.id != viewModel.identifier else { return }
           isPresentingUserSearch = false
           Task {
             await viewModel.addFriend(publicUser: selectedUser)
@@ -239,7 +239,7 @@ struct UserRowView: View {
   var body: some View {
     HStack(spacing: 8) {
       ProfileDisplayNameView(
-        user: PublicUser(from: user),
+        user: User(from: user),
         alignVertically: false
       )
       Spacer()

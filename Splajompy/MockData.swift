@@ -14,7 +14,6 @@ struct Mocks {
     isFriend: false,
     mutuals: ["alice", "bob"],
     mutualCount: 2,
-    isVerified: false,
     displayProperties: UserDisplayProperties(fontChoiceId: 0)
   )
 
@@ -31,7 +30,6 @@ struct Mocks {
     isFriend: false,
     mutuals: ["alice", "bob", "wesley"],
     mutualCount: 3,
-    isVerified: false,
     displayProperties: UserDisplayProperties(fontChoiceId: 1)
   )
 
@@ -48,7 +46,6 @@ struct Mocks {
     isFriend: false,
     mutuals: ["alice", "bob", "wesley"],
     mutualCount: 3,
-    isVerified: false,
     displayProperties: UserDisplayProperties(fontChoiceId: 2)
   )
 
@@ -60,21 +57,19 @@ struct Mocks {
     name: "test",
   )
 
-  static let testPublicUser1 = PublicUser(
+  static let testPublicUser1 = PublicUserDTO(
     userId: 100,
     username: "wesley",
     createdAt: Date(),
     name: "Wesley",
-    isVerified: true,
     displayProperties: UserDisplayProperties(fontChoiceId: 0)
   )
 
-  static let testPublicUser2 = PublicUser(
+  static let testPublicUser2 = PublicUserDTO(
     userId: 101,
     username: "bobsmith",
     createdAt: Date(),
     name: nil,
-    isVerified: false,
     displayProperties: UserDisplayProperties(fontChoiceId: 1)
   )
 
@@ -87,12 +82,11 @@ struct Mocks {
       createdAt: Date(),
       facets: nil
     ),
-    user: PublicUser(
+    user: PublicUserDTO(
       userId: 1,
       username: "wesleynw",
       createdAt: Date(),
       name: "Wesley 🌌",
-      isVerified: true,
       displayProperties: UserDisplayProperties(fontChoiceId: 0)
     ),
     isLiked: false,

@@ -104,28 +104,21 @@ struct SearchView: View {
 
   private func searchResults(users: [PublicUser]) -> some View {
     List {
-      ForEach(users, id: \.userId) { user in
+      ForEach(users, id: \.id) { user in
         if let onUserSelected {
           Button {
             onUserSelected(user)
           } label: {
-            HStack {
-              ProfileDisplayNameView(user: user, alignVertically: false)
-              if user.isFriend == true {
-                Image(systemName: "star.circle.fill")
-                  .foregroundStyle(.green)
-                  .font(.caption)
-              }
-              Spacer()
-            }
-            .padding(.vertical, 8)
-            .contentShape(Rectangle())
+            ProfileDisplayNameView(user: user, alignVertically: false)
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .padding(.vertical, 8)
+              .contentShape(Rectangle())
           }
           .buttonStyle(.plain)
         } else {
           NavigationLink(
             value: Route.profile(
-              id: String(user.userId),
+              id: String(user.id),
               username: user.username
             )
           ) {

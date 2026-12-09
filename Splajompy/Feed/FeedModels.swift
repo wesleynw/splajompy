@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-enum OrderedPostListType: Equatable {
+enum OrderedPostListType: Codable, Equatable {
   case all
   case friends
   case mutuals
@@ -9,8 +9,7 @@ enum OrderedPostListType: Equatable {
 }
 
 @Model class OrderedPostList {
-  @Attribute(.unique) var variety: OrderedPostListType
-
+  var variety: OrderedPostListType
   var posts: [Post]
 
   init(variety: OrderedPostListType, posts: [Post]) {

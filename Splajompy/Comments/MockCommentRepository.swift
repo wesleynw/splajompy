@@ -2,7 +2,7 @@ import Foundation
 
 class MockCommentService: CommentServiceProtocol, @unchecked Sendable {
   private var mockComments: [Int: [DetailedComment]] = [:]
-  private var mockUsers: [PublicUser] = []
+  private var mockUsers: [PublicUserDTO] = []
   private var commentIdCounter = 0
 
   func getComments(postId: Int) async -> Result<[DetailedComment], Error> {
@@ -59,12 +59,11 @@ class MockCommentService: CommentServiceProtocol, @unchecked Sendable {
     let currentDate = Date()
     let currentUser =
       mockUsers.first
-      ?? PublicUser(
+      ?? PublicUserDTO(
         userId: 1,
         username: "testuser",
         createdAt: Date(),
         name: "Test User",
-        isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       )
 
@@ -152,12 +151,11 @@ class MockCommentService_Empty: CommentServiceProtocol, @unchecked Sendable {
     >
   {
     let currentDate = Date()
-    let user = PublicUser(
+    let user = PublicUserDTO(
       userId: 1,
       username: "testuser",
       createdAt: currentDate,
       name: "Test User",
-      isVerified: false,
       displayProperties: UserDisplayProperties(fontChoiceId: 0)
     )
 

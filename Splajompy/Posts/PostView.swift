@@ -62,7 +62,7 @@ struct PostView: View {
     HStack(alignment: .top) {
       NavigationLink(
         value: Route.profile(
-          id: String(post.user.userId),
+          id: String(post.user.id),
           username: post.user.username
         )
       ) {
@@ -120,7 +120,7 @@ struct PostView: View {
     if let poll = post.poll {
       PollView(
         poll: poll,
-        authorId: post.user.userId,
+        authorId: post.user.id,
         onVote: { option in
           Task {
             // optimistic update
@@ -251,12 +251,11 @@ struct PostView: View {
       createdAt: Date(),
       facets: nil
     ),
-    user: PublicUser(
+    user: PublicUserDTO(
       userId: 456,
       username: "wesley",
       createdAt: Date(),
       name: "Wesley",
-      isVerified: false,
       displayProperties: UserDisplayProperties(fontChoiceId: 1)
     ),
     isLiked: false,

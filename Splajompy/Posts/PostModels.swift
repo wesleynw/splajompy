@@ -56,7 +56,7 @@ struct RelevantLikeDTO: Decodable, Equatable {
 
 struct PostDTO: Decodable {
   var post: BasicPost
-  var user: PublicUser
+  var user: PublicUserDTO
   var isLiked: Bool
   var commentCount: Int
   var images: [ImageDTO]?
@@ -86,15 +86,16 @@ class Post {
 
   init(from post: PostDTO) {
     self.id = post.post.postId
+    self.userId = post.user.id
     self.text = post.post.text
     self.createdAt = post.post.createdAt
     self.facets = post.post.facets?.map { Facet(from: $0) }
     self.richContent = post.post.richContent
-    self.user = post.user
+    self.user = PublicUser(from: post.user)
     self.isLiked = post.isLiked
     self.commentCount = post.commentCount
     self.images = post.images?.map { ImageModel(from: $0) }
-    // TODO: persist relevant likes
+    self.relevantLikes = post.relevantLikes.map { RelevantLike(from: $0) }
     self.hasOtherLikes = post.hasOtherLikes
     if let poll = post.poll {
       self.poll = Poll(from: poll)

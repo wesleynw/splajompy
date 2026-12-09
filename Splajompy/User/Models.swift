@@ -14,7 +14,6 @@ struct UserDTO: Decodable, Identifiable {
   var isFriend: Bool
   let mutuals: [String]
   let mutualCount: Int
-  let isVerified: Bool
   var displayProperties: UserDisplayProperties
 
   var id: Int { userId }
@@ -34,7 +33,6 @@ class User {
   var isFriend: Bool
   var mutuals: [String]
   var mutualCount: Int
-  var isVerified: Bool
   var displayProperties: UserDisplayProperties?
 
   internal init(
@@ -50,7 +48,6 @@ class User {
     isFriend: Bool,
     mutuals: [String],
     mutualCount: Int,
-    isVerified: Bool,
     displayProperties: UserDisplayProperties,
   ) {
     self.id = id
@@ -65,7 +62,6 @@ class User {
     self.isFriend = isFriend
     self.mutuals = mutuals
     self.mutualCount = mutualCount
-    self.isVerified = isVerified
     self.displayProperties = displayProperties
   }
 
@@ -83,7 +79,6 @@ class User {
       isFriend: user.isFriend,
       mutuals: user.mutuals,
       mutualCount: user.mutualCount,
-      isVerified: user.isVerified,
       displayProperties: user.displayProperties
     )
   }

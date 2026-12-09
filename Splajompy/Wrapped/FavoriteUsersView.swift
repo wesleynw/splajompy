@@ -63,7 +63,7 @@ struct FavoriteUsersView: View {
                 .fontWeight(.black)
 
               ProfileDisplayNameView(
-                user: data.user,
+                user: PublicUser(from: data.user),
                 largeTitle: false,
                 showUsername: true,
                 alignVertically: false

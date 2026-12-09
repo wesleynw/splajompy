@@ -136,14 +136,14 @@ class UserListViewModel {
 
   func addFriend(publicUser: PublicUser) async {
     if case .loaded(let users) = state {
-      if users.contains(where: { $0.userId == publicUser.userId }) {
+      if users.contains(where: { $0.userId == publicUser.id }) {
         return
       }
     }
 
     // create a temporary DetailedUser for optimistic update
     let tempUser = UserDTO(
-      userId: publicUser.userId,
+      userId: publicUser.id,
       username: publicUser.username,
       createdAt: publicUser.createdAt,
       name: publicUser.name,
@@ -155,7 +155,6 @@ class UserListViewModel {
       isFriend: false,
       mutuals: [],
       mutualCount: 0,
-      isVerified: publicUser.isVerified,
       displayProperties: publicUser.displayProperties
         ?? UserDisplayProperties(fontChoiceId: 0)
     )
@@ -168,10 +167,10 @@ class UserListViewModel {
       state = .loaded([tempUser])
     }
 
-    let result = await profileService.addFriend(userId: publicUser.userId)
+    let result = await profileService.addFriend(userId: publicUser.id)
     if case .failure(let error) = result {
       if case .loaded(var users) = state {
-        users.removeAll { $0.userId == publicUser.userId }
+        users.removeAll { $0.userId == publicUser.id }
         state = .loaded(users)
       }
       errorMessage = "Failed to add friend"

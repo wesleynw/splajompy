@@ -25,11 +25,11 @@ struct CommentRow: View {
           openURL(
             URL(
               string:
-                "splajompy://user?id=\(comment.user.userId)&username=\(comment.user.username)"
+                "splajompy://user?id=\(comment.user.id)&username=\(comment.user.username)"
             )!
           )
         } label: {
-          ProfileDisplayNameView(user: comment.user, alignVertically: false)
+          ProfileDisplayNameView(user: PublicUser(from: comment.user), alignVertically: false)
         }
         .buttonStyle(.plain)
       }

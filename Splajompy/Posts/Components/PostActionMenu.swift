@@ -16,7 +16,7 @@ struct PostActionMenu<MenuLabel: View>: View {
   var body: some View {
     Menu {
       if let post, let currentUser = authManager.currentUser {
-        if currentUser.userId == post.user.userId {
+        if currentUser.userId == post.user.id {
           if !showAuthor {
             if post.isPinned {
               Button(action: {

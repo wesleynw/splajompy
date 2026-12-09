@@ -31,7 +31,7 @@ struct ComparativePostStatisticsData: Decodable {
 }
 
 struct FavoriteUserData: Decodable {
-  let user: PublicUser
+  let user: PublicUserDTO
   let proportion: Double
 }
 

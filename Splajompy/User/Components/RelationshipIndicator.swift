@@ -70,7 +70,6 @@ struct RelationshipIndicator: View {
           isFriend: false,
           mutuals: ["alice", "bob", "charlie", "dan", "ethan"],
           mutualCount: 5,
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 0)
         )
       )
@@ -89,7 +88,6 @@ struct RelationshipIndicator: View {
           isFriend: false,
           mutuals: ["alice", "bob", "charlie"],
           mutualCount: 3,
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 0)
         )
       )
@@ -108,7 +106,6 @@ struct RelationshipIndicator: View {
           isFriend: false,
           mutuals: ["alice", "bob"],
           mutualCount: 2,
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 0)
         )
       )
@@ -127,7 +124,6 @@ struct RelationshipIndicator: View {
           isFriend: false,
           mutuals: [],
           mutualCount: 0,
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 0)
         )
       )
@@ -146,7 +142,6 @@ struct RelationshipIndicator: View {
           isFriend: false,
           mutuals: ["alice"],
           mutualCount: 0,
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 0)
         )
       )

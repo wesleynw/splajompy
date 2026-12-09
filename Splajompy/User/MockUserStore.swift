@@ -26,7 +26,6 @@ final class MockUserStore: @unchecked Sendable {
         isFriend: false,
         mutuals: [],
         mutualCount: 0,
-        isVerified: true,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
       6: UserDTO(
@@ -43,7 +42,6 @@ final class MockUserStore: @unchecked Sendable {
         isFriend: false,
         mutuals: [],
         mutualCount: 0,
-        isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
       25: UserDTO(
@@ -59,7 +57,6 @@ final class MockUserStore: @unchecked Sendable {
         isFriend: false,
         mutuals: [],
         mutualCount: 0,
-        isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
       120: UserDTO(
@@ -76,7 +73,6 @@ final class MockUserStore: @unchecked Sendable {
         isFriend: false,
         mutuals: ["joel", "wesley"],
         mutualCount: 2,
-        isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
       103: UserDTO(
@@ -93,7 +89,6 @@ final class MockUserStore: @unchecked Sendable {
         isFriend: false,
         mutuals: [],
         mutualCount: 0,
-        isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
       112: UserDTO(
@@ -110,7 +105,6 @@ final class MockUserStore: @unchecked Sendable {
         isFriend: false,
         mutuals: [],
         mutualCount: 0,
-        isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
       97: UserDTO(
@@ -127,7 +121,6 @@ final class MockUserStore: @unchecked Sendable {
         isFriend: false,
         mutuals: [],
         mutualCount: 0,
-        isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
       113: UserDTO(
@@ -144,7 +137,6 @@ final class MockUserStore: @unchecked Sendable {
         isFriend: false,
         mutuals: [],
         mutualCount: 0,
-        isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
     ]
@@ -174,32 +166,29 @@ struct MockProfileService: UserStoreProtocol {
     }
   }
 
-  func getUserFromUsernamePrefix(prefix: String) async -> Result<[PublicUser], Error> {
+  func getUserFromUsernamePrefix(prefix: String) async -> Result<[PublicUserDTO], Error> {
     let baseDate = Date()
 
     return .success([
-      PublicUser(
+      PublicUserDTO(
         userId: 1001,
         username: prefix + "_janesmith",
         createdAt: baseDate.addingTimeInterval(-8_640_000),
         name: "Jane Smith",
-        isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
-      PublicUser(
+      PublicUserDTO(
         userId: 1002,
         username: prefix + "davewilson",
         createdAt: baseDate.addingTimeInterval(-4_320_000),
         name: "David Wilson",
-        isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
-      PublicUser(
+      PublicUserDTO(
         userId: 1003,
         username: prefix + "mariagarcia",
         createdAt: baseDate.addingTimeInterval(-2_160_000),
         name: "Maria Garcia",
-        isVerified: false,
         displayProperties: UserDisplayProperties(fontChoiceId: 0)
       ),
     ])

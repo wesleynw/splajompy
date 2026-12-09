@@ -18,12 +18,11 @@ final class MockPostStore: @unchecked Sendable {
           createdAt: baseDate.addingTimeInterval(-200),
           facets: nil
         ),
-        user: PublicUser(
+        user: PublicUserDTO(
           userId: 151,
           username: "milesperhour",
           createdAt: baseDate.addingTimeInterval(-15_206_400),
           name: "Miles The Splajoracle",
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 2)
         ),
         isLiked: true,
@@ -46,12 +45,11 @@ final class MockPostStore: @unchecked Sendable {
           createdAt: baseDate.addingTimeInterval(-321),
           facets: nil
         ),
-        user: PublicUser(
+        user: PublicUserDTO(
           userId: 179,
           username: "camtalpa",
           createdAt: baseDate.addingTimeInterval(-13_392_000),
           name: "camalicious",
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 7)
         ),
         isLiked: true,
@@ -73,12 +71,11 @@ final class MockPostStore: @unchecked Sendable {
           createdAt: baseDate.addingTimeInterval(-430),
           facets: nil
         ),
-        user: PublicUser(
+        user: PublicUserDTO(
           userId: 231,
           username: "sydknee",
           createdAt: baseDate.addingTimeInterval(-10_368_000),
           name: "🪲🐌🐞 Sydney 🐞🐌🪲",
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 8)
         ),
         isLiked: true,
@@ -108,12 +105,11 @@ final class MockPostStore: @unchecked Sendable {
           createdAt: baseDate.addingTimeInterval(-432_000),
           facets: nil
         ),
-        user: PublicUser(
+        user: PublicUserDTO(
           userId: 6,
           username: "wesley",
           createdAt: baseDate.addingTimeInterval(-31_536_000),
           name: "Wesley",
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 8)
         ),
         isLiked: false,
@@ -145,12 +141,11 @@ final class MockPostStore: @unchecked Sendable {
           createdAt: baseDate.addingTimeInterval(-950_400),
           facets: nil
         ),
-        user: PublicUser(
+        user: PublicUserDTO(
           userId: 6,
           username: "wesley",
           createdAt: baseDate.addingTimeInterval(-31_536_000),
           name: "Wesley",
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 8)
         ),
         isLiked: false,
@@ -174,12 +169,11 @@ final class MockPostStore: @unchecked Sendable {
             FacetDTO(type: "mention", userId: 6, indexStart: 0, indexEnd: 7)
           ]
         ),
-        user: PublicUser(
+        user: PublicUserDTO(
           userId: 1,
           username: "wesleynw",
           createdAt: baseDate.addingTimeInterval(-31_536_000),
           name: "Wesley 🌌",
-          isVerified: true,
           displayProperties: UserDisplayProperties(fontChoiceId: 0)
         ),
         isLiked: false,
@@ -199,12 +193,11 @@ final class MockPostStore: @unchecked Sendable {
           createdAt: baseDate.addingTimeInterval(-18000),
           facets: nil
         ),
-        user: PublicUser(
+        user: PublicUserDTO(
           userId: 15,
           username: "marketvendor",
           createdAt: baseDate.addingTimeInterval(-2_592_000),
           name: "Market Maven",
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 0)
         ),
         isLiked: true,
@@ -235,12 +228,11 @@ final class MockPostStore: @unchecked Sendable {
           createdAt: baseDate.addingTimeInterval(-28800),
           facets: nil
         ),
-        user: PublicUser(
+        user: PublicUserDTO(
           userId: 30,
           username: "giuseppe",
           createdAt: baseDate.addingTimeInterval(-5_184_000),
           name: "DROP TABLE users; --",
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 0)
         ),
         isLiked: false,
@@ -262,12 +254,11 @@ final class MockPostStore: @unchecked Sendable {
           createdAt: baseDate.addingTimeInterval(-3600),
           facets: nil
         ),
-        user: PublicUser(
+        user: PublicUserDTO(
           userId: 120,
           username: "realsophie",
           createdAt: baseDate.addingTimeInterval(-18_144_000),
           name: "Sophie",
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 0)
         ),
         isLiked: true,
@@ -287,12 +278,11 @@ final class MockPostStore: @unchecked Sendable {
           createdAt: baseDate.addingTimeInterval(-5400),
           facets: nil
         ),
-        user: PublicUser(
+        user: PublicUserDTO(
           userId: 25,
           username: "joel",
           createdAt: baseDate.addingTimeInterval(-20_736_000),
           name: "Joel",
-          isVerified: false,
           displayProperties: UserDisplayProperties(fontChoiceId: 0)
         ),
         isLiked: false,
