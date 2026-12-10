@@ -20,6 +20,7 @@ import (
 	"splajompy.com/api/v2/internal/stats"
 	"splajompy.com/api/v2/internal/user"
 	"splajompy.com/api/v2/internal/utilities"
+	"splajompy.com/api/v2/internal/wrapped"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
@@ -104,6 +105,8 @@ func main() {
 	statsService := stats.NewService(statsRepository)
 	statsHandler := stats.NewHandler(statsService)
 	statsConnectHandler := stats.NewConnectHandler(statsService)
+	wrappedService := wrapped.NewService(q, postService)
+	err = wrappedService.ComputeInverseDocumentFrequency(ctx)
 
 	httpServer, mux := server.NewServer()
 

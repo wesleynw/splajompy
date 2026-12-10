@@ -2,8 +2,8 @@
 SELECT *
 FROM posts
 WHERE user_id = $1
-  AND EXTRACT(YEAR FROM created_at) = 2025
-  AND (@cursor::timestamp IS NULL OR created_at < @cursor::timestamp)
+  AND EXTRACT(YEAR FROM created_at) = 2026
+  AND created_at < @cursor::timestamp
 ORDER BY created_at DESC
 LIMIT $2;
 
@@ -11,16 +11,16 @@ LIMIT $2;
 SELECT *
 FROM comments
 WHERE user_id = $1
-  AND EXTRACT(YEAR FROM created_at) = 2025
-  AND (sqlc.narg(cursor)::timestamp IS NULL OR created_at < sqlc.narg(cursor))
+  AND EXTRACT(YEAR FROM created_at) = 2026
+  AND created_at < @cursor::timestamp
 ORDER BY created_at DESC
 LIMIT $2;
 
 -- name: WrappedGetAllUserLikesWithCursor :many
 SELECT *
 FROM likes
-WHERE user_id = $1 AND EXTRACT(YEAR FROM created_at) = 2025
-    AND (sqlc.narg(cursor)::timestamp IS NULL OR created_at < sqlc.narg(cursor))
+WHERE user_id = $1 AND EXTRACT(YEAR FROM created_at) = 2026
+    AND created_at < @cursor::timestamp
 ORDER BY created_at DESC
 LIMIT $2;
 
@@ -184,3 +184,8 @@ WHERE EXTRACT(YEAR FROM created_at) = 2025;
 
 -- name: WrappedDeleteAllStored :exec
 DELETE FROM wrapped;
+
+-- name: UpdateIDFTerm :exec
+INSERT INTO wrapped_idf (word, idf)
+VALUES ($1, $2)
+ON CONFLICT (word) DO UPDATE SET idf = $2;

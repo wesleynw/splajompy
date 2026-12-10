@@ -105,6 +105,7 @@ type Querier interface {
 	UnblockUser(ctx context.Context, arg UnblockUserParams) error
 	UnmuteUser(ctx context.Context, arg UnmuteUserParams) error
 	UnpinPost(ctx context.Context, userID int) error
+	UpdateIDFTerm(ctx context.Context, arg UpdateIDFTermParams) error
 	UpdateNotificationMessage(ctx context.Context, arg UpdateNotificationMessageParams) error
 	UpdateNotificationMessageOnly(ctx context.Context, arg UpdateNotificationMessageOnlyParams) error
 	UpdateSessionExpiry(ctx context.Context, arg UpdateSessionExpiryParams) error

@@ -188,3 +188,9 @@ CREATE TABLE device_token (
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     updated_at timestamp with time zone NOT NULL DEFAULT now()
 );
+
+CREATE TABLE wrapped_idf (
+    id SERIAL PRIMARY KEY,
+    word TEXT NOT NULL UNIQUE,
+    idf DECIMAL NOT NULL
+)

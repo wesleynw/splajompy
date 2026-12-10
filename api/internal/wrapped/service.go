@@ -66,6 +66,9 @@ func (s *Service) PrecomputeWrappedForAllUsers(ctx context.Context) (*Precomputa
 		return nil, err
 	}
 
+	err = s.ComputeInverseDocumentFrequency(ctx)
+	return nil, nil
+
 	users, err := s.querier.WrappedGetAllUserIds(ctx)
 	if err != nil {
 		return nil, err
@@ -232,7 +235,7 @@ func (s *Service) getUserActivityData(ctx context.Context, userId int) (*models.
 		counts[d.Format("2006-01-02")] = 0
 	}
 
-	var cursor *time.Time
+	cursor := time.Now()
 	ceiling := 0
 	mostActiveDay := ""
 
@@ -241,7 +244,7 @@ func (s *Service) getUserActivityData(ctx context.Context, userId int) (*models.
 		posts, err := s.querier.WrappedGetAllUserPostsWithCursor(ctx, queries.WrappedGetAllUserPostsWithCursorParams{
 			UserID: userId,
 			Limit:  fetchLimit,
-			Cursor: *cursor,
+			Cursor: cursor,
 		})
 		if err != nil {
 			return nil, nil, err
@@ -262,10 +265,10 @@ func (s *Service) getUserActivityData(ctx context.Context, userId int) (*models.
 			weeklyCounts[post.CreatedAt.Weekday()]++
 			lastPost = &post
 		}
-		cursor = &lastPost.CreatedAt
+		cursor = lastPost.CreatedAt
 	}
 
-	cursor = nil
+	cursor = time.Now()
 
 	// comments
 	for {
@@ -293,10 +296,10 @@ func (s *Service) getUserActivityData(ctx context.Context, userId int) (*models.
 			weeklyCounts[comment.CreatedAt.Weekday()]++
 			lastComment = &comment
 		}
-		cursor = &lastComment.CreatedAt
+		cursor = lastComment.CreatedAt
 	}
 
-	cursor = nil
+	cursor = time.Now()
 
 	// likes
 	for {
@@ -324,7 +327,7 @@ func (s *Service) getUserActivityData(ctx context.Context, userId int) (*models.
 			weeklyCounts[like.CreatedAt.Weekday()]++
 			lastLike = &like
 		}
-		cursor = lastLike.CreatedAt
+		cursor = *lastLike.CreatedAt
 	}
 
 	// scale weekly activity to 100
@@ -557,13 +560,13 @@ func (s *Service) getControversialPoll(ctx context.Context, userId int) (*models
 // getWordCountData sums the total number of words used in a user's  posts and comments
 func (s *Service) getWordCountData(ctx context.Context, userId int) (*int, error) {
 	totalWordCount := 0
-	var cursor *time.Time
+	cursor := time.Now()
 
 	for {
 		posts, err := s.querier.WrappedGetAllUserPostsWithCursor(ctx, queries.WrappedGetAllUserPostsWithCursorParams{
 			UserID: userId,
 			Limit:  fetchLimit,
-			Cursor: *cursor,
+			Cursor: cursor,
 		})
 		if err != nil {
 			return nil, err
@@ -578,10 +581,10 @@ func (s *Service) getWordCountData(ctx context.Context, userId int) (*int, error
 		}
 
 		lastPost := posts[len(posts)-1]
-		cursor = &lastPost.CreatedAt
+		cursor = lastPost.CreatedAt
 	}
 
-	cursor = nil
+	cursor = time.Now()
 
 	for {
 		comments, err := s.querier.WrappedGetAllUserCommentsWithCursor(ctx, queries.WrappedGetAllUserCommentsWithCursorParams{
@@ -602,7 +605,7 @@ func (s *Service) getWordCountData(ctx context.Context, userId int) (*int, error
 		}
 
 		lastComment := comments[len(comments)-1]
-		cursor = &lastComment.CreatedAt
+		cursor = lastComment.CreatedAt
 	}
 
 	return &totalWordCount, nil

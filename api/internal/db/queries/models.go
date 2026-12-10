@@ -7,6 +7,7 @@ package queries
 import (
 	"time"
 
+	"github.com/jackc/pgx/v5/pgtype"
 	db "splajompy.com/api/v2/internal/db"
 )
 
@@ -168,4 +169,10 @@ type Wrapped struct {
 	UserID    int        `json:"userId"`
 	Content   []byte     `json:"content"`
 	Generated *time.Time `json:"generated"`
+}
+
+type WrappedIdf struct {
+	ID   int            `json:"id"`
+	Word string         `json:"word"`
+	Idf  pgtype.Numeric `json:"idf"`
 }

@@ -9,6 +9,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgtype"
 	db "splajompy.com/api/v2/internal/db"
 )
 
@@ -51,6 +52,22 @@ func (q *Queries) GetTotalPostsForUser(ctx context.Context, userID int) (int64, 
 	return count, err
 }
 
+const updateIDFTerm = `-- name: UpdateIDFTerm :exec
+INSERT INTO wrapped_idf (word, idf)
+VALUES ($1, $2)
+ON CONFLICT (word) DO UPDATE SET idf = $2
+`
+
+type UpdateIDFTermParams struct {
+	Word string         `json:"word"`
+	Idf  pgtype.Numeric `json:"idf"`
+}
+
+func (q *Queries) UpdateIDFTerm(ctx context.Context, arg UpdateIDFTermParams) error {
+	_, err := q.db.Exec(ctx, updateIDFTerm, arg.Word, arg.Idf)
+	return err
+}
+
 const wrappedDeleteAllStored = `-- name: WrappedDeleteAllStored :exec
 DELETE FROM wrapped
 `
@@ -64,16 +81,16 @@ const wrappedGetAllUserCommentsWithCursor = `-- name: WrappedGetAllUserCommentsW
 SELECT comment_id, post_id, user_id, text, facets, created_at, parent_comment_id
 FROM comments
 WHERE user_id = $1
-  AND EXTRACT(YEAR FROM created_at) = 2025
-  AND ($3::timestamp IS NULL OR created_at < $3)
+  AND EXTRACT(YEAR FROM created_at) = 2026
+  AND created_at < $3::timestamp
 ORDER BY created_at DESC
 LIMIT $2
 `
 
 type WrappedGetAllUserCommentsWithCursorParams struct {
-	UserID int        `json:"userId"`
-	Limit  int        `json:"limit"`
-	Cursor *time.Time `json:"cursor"`
+	UserID int       `json:"userId"`
+	Limit  int       `json:"limit"`
+	Cursor time.Time `json:"cursor"`
 }
 
 func (q *Queries) WrappedGetAllUserCommentsWithCursor(ctx context.Context, arg WrappedGetAllUserCommentsWithCursorParams) ([]Comment, error) {
@@ -132,16 +149,16 @@ func (q *Queries) WrappedGetAllUserIds(ctx context.Context) ([]int, error) {
 const wrappedGetAllUserLikesWithCursor = `-- name: WrappedGetAllUserLikesWithCursor :many
 SELECT post_id, comment_id, user_id, created_at
 FROM likes
-WHERE user_id = $1 AND EXTRACT(YEAR FROM created_at) = 2025
-    AND ($3::timestamp IS NULL OR created_at < $3)
+WHERE user_id = $1 AND EXTRACT(YEAR FROM created_at) = 2026
+    AND created_at < $3::timestamp
 ORDER BY created_at DESC
 LIMIT $2
 `
 
 type WrappedGetAllUserLikesWithCursorParams struct {
-	UserID int        `json:"userId"`
-	Limit  int        `json:"limit"`
-	Cursor *time.Time `json:"cursor"`
+	UserID int       `json:"userId"`
+	Limit  int       `json:"limit"`
+	Cursor time.Time `json:"cursor"`
 }
 
 func (q *Queries) WrappedGetAllUserLikesWithCursor(ctx context.Context, arg WrappedGetAllUserLikesWithCursorParams) ([]Like, error) {
@@ -173,8 +190,8 @@ const wrappedGetAllUserPostsWithCursor = `-- name: WrappedGetAllUserPostsWithCur
 SELECT post_id, user_id, text, created_at, facets, attributes, visibilitytype
 FROM posts
 WHERE user_id = $1
-  AND EXTRACT(YEAR FROM created_at) = 2025
-  AND ($3::timestamp IS NULL OR created_at < $3::timestamp)
+  AND EXTRACT(YEAR FROM created_at) = 2026
+  AND created_at < $3::timestamp
 ORDER BY created_at DESC
 LIMIT $2
 `
