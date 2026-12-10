@@ -65,7 +65,7 @@ struct PublicUserDTO: Decodable, Identifiable, Equatable {
   var createdAt: Date
   var name: String?
   var displayProperties: UserDisplayProperties?
-  
+
   init(from dto: PublicUserDTO) {
     self.id = dto.userId
     self.username = dto.username
@@ -73,7 +73,7 @@ struct PublicUserDTO: Decodable, Identifiable, Equatable {
     self.name = dto.name
     self.displayProperties = dto.displayProperties
   }
-  
+
   init(from user: User) {
     self.id = user.id
     self.username = user.username
@@ -124,9 +124,9 @@ struct FacetDTO: Decodable {
   var userId: Int
   var indexStart: Int
   var indexEnd: Int
-  
+
   var post: Post?
-  
+
   init(from dto: FacetDTO) {
     self.type = dto.type
     self.userId = dto.userId

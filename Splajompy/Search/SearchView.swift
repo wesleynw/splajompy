@@ -4,7 +4,7 @@ struct SearchView: View {
   @State private var viewModel: ViewModel = ViewModel()
   @FocusState private var isSearchBarFocused: Bool
   @State private var searchText = ""
-  var onUserSelected: ((PublicUser) -> Void)?
+  var onUserSelected: ((PublicUserDTO) -> Void)?
 
   var body: some View {
     Group {
@@ -102,14 +102,14 @@ struct SearchView: View {
     .contentShape(Rectangle())
   }
 
-  private func searchResults(users: [PublicUser]) -> some View {
+  private func searchResults(users: [PublicUserDTO]) -> some View {
     List {
       ForEach(users, id: \.id) { user in
         if let onUserSelected {
           Button {
             onUserSelected(user)
           } label: {
-            ProfileDisplayNameView(user: user, alignVertically: false)
+            ProfileDisplayNameView(user: PublicUser(from: user), alignVertically: false)
               .frame(maxWidth: .infinity, alignment: .leading)
               .padding(.vertical, 8)
               .contentShape(Rectangle())
@@ -123,7 +123,7 @@ struct SearchView: View {
             )
           ) {
             HStack {
-              ProfileDisplayNameView(user: user, alignVertically: false)
+              ProfileDisplayNameView(user: PublicUser(from: user), alignVertically: false)
               Spacer()
             }
             .padding(.vertical, 8)

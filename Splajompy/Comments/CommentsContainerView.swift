@@ -126,7 +126,6 @@ struct CommentsContainerView: View {
     service: MockCommentService(),
   )
 
-
   NavigationStack {
     CommentsContainerView(
       postId: 1,
@@ -145,7 +144,6 @@ struct CommentsContainerView: View {
     service: MockCommentService_Loading(),
   )
 
-
   CommentsContainerView(
     postId: 1,
     viewModel: mockViewModel,
@@ -161,7 +159,6 @@ struct CommentsContainerView: View {
     postId: 1,
     service: MockCommentService_Empty(),
   )
-
 
   CommentsContainerView(
     postId: 1,
@@ -179,7 +176,6 @@ struct CommentsContainerView: View {
     service: MockCommentService_Error()
   )
 
-
   CommentsContainerView(
     postId: 1,
     viewModel: mockViewModel,
@@ -195,7 +191,6 @@ struct CommentsContainerView: View {
     postId: 3,
     service: MockCommentService(),
   )
-
 
   NavigationStack {
     CommentsContainerView(

@@ -134,7 +134,7 @@ class UserListViewModel {
     }
   }
 
-  func addFriend(publicUser: PublicUser) async {
+  func addFriend(publicUser: PublicUserDTO) async {
     if case .loaded(let users) = state {
       if users.contains(where: { $0.userId == publicUser.id }) {
         return

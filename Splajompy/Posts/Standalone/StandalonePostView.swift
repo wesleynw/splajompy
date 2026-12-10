@@ -20,6 +20,7 @@ struct StandalonePostView: View {
 
   init(postId: Int) {
     self.postId = postId
+    self.commentsViewModel = CommentsContainerView.ViewModel(postId: postId)
     _postQuery = Query(filter: Post.predicate(postId: postId))
   }
 

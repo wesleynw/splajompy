@@ -4,7 +4,7 @@ enum SearchState {
   case idle
   case loading
   case error(Error)
-  case loaded([PublicUser])
+  case loaded([PublicUserDTO])
 }
 
 extension SearchView {

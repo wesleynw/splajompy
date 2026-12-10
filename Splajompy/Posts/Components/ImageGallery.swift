@@ -11,9 +11,8 @@ struct ImageGallery: View {
 
   @State private var selectedImage: ImageItem? = nil
   @Namespace var animation
-  @AppStorage("image_layout_preference") private var imageLayoutPreference:
-    ImageLayoutPreference =
-      .carousel
+  @AppStorage("image_layout_preference") private var imageLayoutPreference: ImageLayoutPreference =
+    .carousel
 
   var body: some View {
     Group {
@@ -41,7 +40,7 @@ struct ImageGallery: View {
     #if os(iOS)
       .fullScreenCover(item: $selectedImage) { imageItem in
         ImagePager(
-          imageUrls: images.map { $0.imageBlobUrl },
+          imageUrls: images.map { $0.url },
           initialIndex: imageItem.id,
           onDismiss: { selectedImage = nil },
           namespace: animation

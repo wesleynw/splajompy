@@ -2,7 +2,7 @@ import NukeUI
 import SwiftUI
 
 struct ImageCarousel: View {
-  let images: [ImageDTO]
+  let images: [ImageModel]
 
   @State private var selectedImage: ImageItem? = nil
   @Namespace var animation
@@ -30,7 +30,9 @@ struct ImageCarousel: View {
                 maxHeight: maxHeight,
                 animation: animation,
                 onSelect: {
-                  guard let url = URL(string: element.imageBlobUrl) else { return }
+                  guard let url = URL(string: element.url) else {
+                    return
+                  }
                   selectedImage = ImageItem(id: index, url: url)
                 }
               )
@@ -49,7 +51,7 @@ struct ImageCarousel: View {
       .scrollIndicators(.hidden)
       .fullScreenCover(item: $selectedImage) { imageItem in
         ImagePager(
-          imageUrls: images.map { $0.imageBlobUrl },
+          imageUrls: images.map { $0.url },
           initialIndex: imageItem.id,
           onDismiss: { selectedImage = nil },
           namespace: animation
@@ -62,7 +64,7 @@ struct ImageCarousel: View {
 
 private struct CarouselImageCell: View {
   let index: Int
-  let image: ImageDTO
+  let image: ImageModel
   let width: CGFloat
   let maxHeight: CGFloat
   let animation: Namespace.ID
@@ -71,7 +73,7 @@ private struct CarouselImageCell: View {
   @State private var retryID = UUID()
 
   var body: some View {
-    LazyImage(url: URL(string: image.imageBlobUrl)) { state in
+    LazyImage(url: URL(string: image.url)) { state in
       if let loadedImage = state.image {
         Button(action: onSelect) {
           loadedImage.resizable()
@@ -108,29 +110,38 @@ private struct CarouselImageCell: View {
 
 #Preview {
   let images = [
-    ImageDTO(
-      imageId: 1,
-      height: 500,
-      width: 200,
-      imageBlobUrl:
-        "https://picsum.photos/200/500",
-      displayOrder: 0
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 1,
+          height: 500,
+          width: 200,
+          imageBlobUrl:
+            "https://picsum.photos/200/500",
+          displayOrder: 0
+        )
     ),
-    ImageDTO(
-      imageId: 2,
-      height: 200,
-      width: 500,
-      imageBlobUrl:
-        "https://picsum.photos/500/200",
-      displayOrder: 1
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 2,
+          height: 200,
+          width: 500,
+          imageBlobUrl:
+            "https://picsum.photos/500/200",
+          displayOrder: 1
+        )
     ),
-    ImageDTO(
-      imageId: 3,
-      height: 200,
-      width: 200,
-      imageBlobUrl:
-        "https://picsum.photos/200/200",
-      displayOrder: 2
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 3,
+          height: 200,
+          width: 200,
+          imageBlobUrl:
+            "https://picsum.photos/200/200",
+          displayOrder: 2
+        )
     ),
   ]
 
@@ -139,13 +150,16 @@ private struct CarouselImageCell: View {
 
 #Preview("Error loading image") {
   let images = [
-    ImageDTO(
-      imageId: 1,
-      height: 500,
-      width: 200,
-      imageBlobUrl:
-        "splajompy.com",
-      displayOrder: 0
+    ImageModel(
+      from:
+        ImageDTO(
+          imageId: 1,
+          height: 500,
+          width: 200,
+          imageBlobUrl:
+            "splajompy.com",
+          displayOrder: 0
+        )
     )
   ]
 

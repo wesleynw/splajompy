@@ -36,20 +36,16 @@ struct FeedView: View {
           await loadPosts()
         }
       }
-      .onReceive(NotificationCenter.default.publisher(for: .userRefreshingFeed))
-    { _ in
-      Task {
-        await loadPosts()
+      .onReceive(NotificationCenter.default.publisher(for: .userRefreshingFeed)) { _ in
+        Task {
+          await loadPosts()
+        }
       }
-    }
       #if os(iOS)
         .fullScreenCover(isPresented: $isShowingNewPostView) {
           NewPostView(
             onPostCreated: {
-              await viewModel.loadPosts(
-                preserveCurrentState: false,
-                reset: true
-              )
+              await loadPosts(reset: true)
             }
           )
           .modify {
@@ -316,7 +312,7 @@ struct FeedView: View {
 
   private func loadMorePostsIfNeeded(at index: Int) {
     guard let model = listModel.first,
-    index >= model.posts.count - 3,
+      index >= model.posts.count - 3,
       canLoadMore,
       !isLoading
     else { return }

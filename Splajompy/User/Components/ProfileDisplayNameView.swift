@@ -233,11 +233,11 @@ struct ProfileDisplayNameView: View {
 #Preview("Swanky") {
   var testUser1 = Mocks.testUser1
   testUser1.displayProperties = UserDisplayProperties(fontChoiceId: 6)
-  return ProfileDisplayNameView(user: PublicUser(from: testUser1))
+  return ProfileDisplayNameView(user: User(from: testUser1))
 }
 
 #Preview("Cooper Black") {
   var testUser1 = Mocks.testUser1
   testUser1.displayProperties = UserDisplayProperties(fontChoiceId: 7)
-  return ProfileDisplayNameView(user: PublicUser(from: testUser1))
+  return ProfileDisplayNameView(user: User(from: testUser1))
 }

@@ -36,14 +36,22 @@ struct SplajompyApp: App {
       WindowGroup {
         mainContent
           .modelContainer(for: [User.self])
-          .modelContainer(for: [OrderedPostList.self, Post.self], inMemory: true)
+          .modelContainer(
+            for: [
+              OrderedPostList.self, Post.self, PublicUser.self, Facet.self, Poll.self,
+              PollOption.self, ImageModel.self, RelevantLike.self,
+            ], inMemory: true)
       }
     #else
       Window("Splajompy", id: "main") {
         mainContent
           .toolbar(removing: .title)
           .modelContainer(for: [User.self])
-          .modelContainer(for: [OrderedPostList.self, Post.self], inMemory: true)
+          .modelContainer(
+            for: [
+              OrderedPostList.self, Post.self, PublicUser.self, Facet.self, Poll.self,
+              PollOption.self, ImageModel.self, RelevantLike.self,
+            ], inMemory: true)
       }
       .commands {
         CommandMenu("Feed") {

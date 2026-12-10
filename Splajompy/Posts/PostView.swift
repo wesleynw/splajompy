@@ -180,6 +180,7 @@ struct PostView: View {
         PostActionMenu(
           post: post,
           showAuthor: showAuthor,
+          onPostDeleted: {}  // TODO: impl
         ) {
           Image(systemName: "ellipsis")
             .font(.system(size: 22))

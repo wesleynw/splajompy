@@ -155,7 +155,6 @@ struct CommentsSheetView: View {
     service: MockCommentService(),
   )
 
-
   CommentsSheetView(
     postId: 1,
     viewModel: mockViewModel
@@ -169,7 +168,6 @@ struct CommentsSheetView: View {
     service: MockCommentService_Loading(),
   )
 
-
   CommentsSheetView(
     postId: 1,
     viewModel: mockViewModel
@@ -182,7 +180,6 @@ struct CommentsSheetView: View {
     postId: 1,
     service: MockCommentService_Empty(),
   )
-
 
   CommentsSheetView(
     postId: 1,
@@ -198,7 +195,6 @@ struct CommentsSheetView: View {
     postId: 1,
     service: MockCommentService_Error(),
   )
-
 
   CommentsContainerView(
     postId: 1,

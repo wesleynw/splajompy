@@ -9,7 +9,7 @@ import SwiftUI
 extension MentionTextEditor {
   @MainActor @Observable
   class MentionViewModel {
-    var mentionSuggestions: [PublicUser] = []
+    var mentionSuggestions: [PublicUserDTO] = []
     var isShowingSuggestions = false
     var isLoading = false
 
@@ -61,7 +61,7 @@ extension MentionTextEditor {
     }
 
     func insertMention(
-      _ user: PublicUser,
+      _ user: PublicUserDTO,
       in attributedText: NSAttributedString,
       at selectedRange: NSRange
     ) -> (text: NSAttributedString, newSelectedRange: NSRange) {

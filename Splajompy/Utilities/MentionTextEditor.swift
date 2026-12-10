@@ -186,9 +186,9 @@ struct MentionTextEditor: View {
   }
 
   static func suggestionView(
-    suggestions: [PublicUser],
+    suggestions: [PublicUserDTO],
     isLoading: Bool = false,
-    onInsert: @escaping (PublicUser) -> Void
+    onInsert: @escaping (PublicUserDTO) -> Void
   ) -> some View {
     VStack(spacing: 0) {
       if isLoading {
@@ -226,7 +226,7 @@ struct MentionTextEditor: View {
         }
         .buttonStyle(.plain)
       } else {
-        ForEach(suggestions.prefix(5), id: \.userId) { user in
+        ForEach(suggestions.prefix(5), id: \.id) { user in
           Button {
             onInsert(user)
           } label: {
@@ -302,7 +302,10 @@ struct MentionTextEditor: View {
     .fill(.red)
     .overlay(alignment: .top) {
       MentionTextEditor.suggestionView(
-        suggestions: [Mocks.testPublicUser1, Mocks.testPublicUser2],
+        suggestions: [
+          Mocks.testPublicUser1,
+          Mocks.testPublicUser2,
+        ],
         onInsert: { x in }
       )
       .padding()
