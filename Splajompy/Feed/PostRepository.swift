@@ -7,6 +7,14 @@ enum FeedType: String, CaseIterable, Identifiable {
   case following
 
   var id: String { rawValue }
+
+  var toOrderedPostListType: OrderedPostListType {
+    switch self {
+    case .all: return .all
+    case .following: return .friends
+    case .mutual: return .mutuals
+    }
+  }
 }
 
 protocol PostServiceProtocol: Sendable {

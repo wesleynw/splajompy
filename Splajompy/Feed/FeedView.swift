@@ -26,6 +26,18 @@ struct FeedView: View {
 
   @Query var listModel: [OrderedPostList]
 
+  init() {
+    let savedRawValue =
+      UserDefaults.standard.string(forKey: "selectedFeedType")
+      ?? FeedType.all.rawValue
+    let initialFeedType = FeedType(rawValue: savedRawValue) ?? .all
+
+    let predicate = OrderedPostList.predicate(
+      listType: initialFeedType.toOrderedPostListType
+    )
+    _listModel = Query(filter: predicate)
+  }
+
   var body: some View {
     mainContent
       .task {
@@ -144,6 +156,7 @@ struct FeedView: View {
   @ViewBuilder
   private var mainContent: some View {
     ScrollView(.vertical) {
+      Text(listModel.description)
       LazyVStack(spacing: 0) {
         if let model = listModel.first, !model.posts.isEmpty {
           postList(posts: model.posts)

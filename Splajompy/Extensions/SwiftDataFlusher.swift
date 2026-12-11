@@ -10,7 +10,6 @@ struct SwiftDataFlusher: ViewModifier {
         _ in
         try? context.delete(model: User.self)
         try? context.delete(model: Post.self)
-        try? context.delete(model: OrderedPostList.self)
       }
   }
 }
