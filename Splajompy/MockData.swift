@@ -117,9 +117,11 @@ struct Mocks {
 
   static let wrappedData = WrappedData(
     activityData: ActivityOverviewData(
-      activityCountCeiling: 1,
-      counts: ["test": 5],
-      mostActiveDay: "asdf"
+      totalCount: 234,
+      postCount: 10,
+      commentCount: 20,
+      likeCount: 100,
+      imageCount: 20
     ),
     weeklyActivityData: [
       87,

@@ -41,7 +41,7 @@ func (s *Service) ComputeInverseDocumentFrequency(ctx context.Context) error {
 	}
 
 	for _, userId := range userIds {
-		if userId != 18 {
+		if userId != 413 {
 			continue
 		}
 
@@ -69,6 +69,7 @@ func (s *Service) computeInverseDocumentFrequencyForUser(ctx context.Context, us
 	cursor := time.Now()
 	// term -> count
 	terms := make(map[string]int)
+	termCount := 0
 
 	// posts
 	for {
@@ -91,6 +92,7 @@ func (s *Service) computeInverseDocumentFrequencyForUser(ctx context.Context, us
 				if cleaned == "" {
 					continue
 				}
+				termCount++
 				terms[cleaned]++
 			}
 
@@ -122,6 +124,7 @@ func (s *Service) computeInverseDocumentFrequencyForUser(ctx context.Context, us
 				if cleaned == "" {
 					continue
 				}
+				termCount++
 				terms[cleaned]++
 			}
 
@@ -130,14 +133,12 @@ func (s *Service) computeInverseDocumentFrequencyForUser(ctx context.Context, us
 		cursor = lastComment.CreatedAt
 	}
 
-	documentLength := len(terms)
-
 	if len(terms) > 0 {
 		termFrequency[userId] = make(map[string]float64)
 
 		// set term frequency
 		for term, count := range terms {
-			termFrequency[userId][term] = float64(count) / float64(documentLength)
+			termFrequency[userId][term] = float64(count) / float64(termCount)
 			documentFrequency[term] += 1
 		}
 	}
@@ -146,23 +147,65 @@ func (s *Service) computeInverseDocumentFrequencyForUser(ctx context.Context, us
 }
 
 var stopWords = map[string]bool{
-	"the": true, "be": true, "to": true, "of": true, "and": true,
-	"a": true, "in": true, "that": true, "have": true, "i": true,
-	"it": true, "for": true, "not": true, "on": true, "with": true,
-	"he": true, "as": true, "you": true, "do": true, "at": true,
-	"this": true, "but": true, "his": true, "by": true, "from": true,
-	"they": true, "we": true, "say": true, "her": true, "she": true,
-	"or": true, "an": true, "will": true, "my": true, "one": true,
-	"all": true, "would": true, "there": true, "their": true, "what": true,
-	"so": true, "up": true, "out": true, "if": true, "about": true,
-	"who": true, "get": true, "which": true, "go": true, "me": true,
-	"is": true, "are": true, "was": true, "were": true, "been": true,
-	"has": true, "had": true, "just": true, "like": true, "im": true,
-	"its": true, "dont": true, "can": true, "your": true, "no": true,
+	"a": true, "an": true, "the": true, "this": true, "that": true, "these": true, "those": true,
+	"some": true, "any": true, "each": true, "every": true, "all": true, "both": true,
+	"few": true, "more": true, "most": true, "other": true, "such": true, "own": true, "same": true,
+
+	"i": true, "me": true, "my": true, "myself": true,
+	"you": true, "your": true, "yours": true, "yourself": true, "yourselves": true,
+	"he": true, "him": true, "his": true, "himself": true,
+	"she": true, "her": true, "hers": true, "herself": true,
+	"it": true, "its": true, "itself": true,
+	"we": true, "us": true, "our": true, "ours": true, "ourselves": true,
+	"they": true, "them": true, "their": true, "theirs": true, "themselves": true,
+	"what": true, "which": true, "who": true, "whom": true, "whose": true,
+
+	"am": true, "is": true, "are": true, "was": true, "were": true, "be": true, "been": true, "being": true,
+	"have": true, "has": true, "had": true, "having": true,
+	"do": true, "does": true, "did": true, "doing": true,
+	"can": true, "could": true, "will": true, "would": true, "shall": true, "should": true,
+	"may": true, "might": true, "must": true,
+
+	"and": true, "but": true, "if": true, "or": true, "because": true, "as": true, "until": true,
+	"while": true, "of": true, "at": true, "by": true, "for": true, "with": true, "about": true,
+	"against": true, "between": true, "into": true, "through": true, "during": true, "before": true,
+	"after": true, "above": true, "below": true, "to": true, "from": true, "up": true, "down": true,
+	"in": true, "out": true, "on": true, "off": true, "over": true, "under": true, "again": true,
+	"further": true, "then": true, "once": true, "than": true, "so": true, "nor": true,
+
+	"here": true, "there": true, "when": true, "where": true, "why": true, "how": true,
+	"too": true, "very": true, "just": true, "now": true, "like": true, "really": true, "literally": true,
+
+	"im": true, "ive": true, "id": true, "ill": true,
+	"youre": true, "youve": true, "youd": true, "youll": true,
+	"hes": true, "hed": true, "hell": true, "shes": true, "shed": true, "shell": true,
+	"weve": true, "wed": true, "well": true, "theyre": true, "theyve": true, "theyd": true, "theyll": true,
+	"thats": true, "whats": true, "heres": true, "theres": true, "whos": true,
+	"dont": true, "doesnt": true, "didnt": true, "cant": true, "couldnt": true, "wont": true, "wouldnt": true,
+	"isnt": true, "arent": true, "wasnt": true, "werent": true, "hasnt": true, "havent": true, "hadnt": true,
+
+	"u": true, "ur": true, "urs": true, "r": true, "y": true, "n": true, "b": true, "c": true, "v": true,
+	"bc": true, "bcs": true, "cuz": true, "coz": true, "cause": true,
+	"tho": true, "though": true, "thru": true, "plz": true, "pls": true, "thx": true, "ty": true,
+	"idk": true, "idc": true, "ikr": true, "imo": true, "imho": true, "tbh": true, "ngl": true, "fyi": true,
+	"rn": true, "atm": true, "irl": true, "btw": true, "nvm": true, "smh": true, "fomo": true,
+	"af": true, "asf": true, "lowkey": true, "highkey": true, "fr": true, "ong": true, "bro": true, "bruh": true,
+	"lol": true, "lmao": true, "lmfao": true, "rofl": true, "omg": true, "omfg": true, "wtf": true, "wth": true,
+	"ya": true, "yeah": true, "yep": true, "yup": true, "nah": true, "nope": true,
+	"ok": true, "okay": true, "k": true, "kk": true, "oh": true, "uh": true, "um": true, "hmm": true,
+	"rt": true, "amp": true, "dm": true, "via": true, "vs": true, "etc": true,
 }
 
 func cleanWord(raw string) string {
-	w := strings.ToLower(raw)
+	w := strings.ToLower(strings.TrimSpace(raw))
+
+	if strings.HasPrefix(w, "@") || strings.HasPrefix(w, "http://") || strings.HasPrefix(w, "https://") {
+		return ""
+	}
+
+	w = strings.ReplaceAll(w, "'", "")
+	w = strings.ReplaceAll(w, "’", "")
+
 	w = strings.TrimFunc(w, func(r rune) bool {
 		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
 	})

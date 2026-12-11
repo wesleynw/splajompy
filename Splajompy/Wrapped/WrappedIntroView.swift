@@ -24,7 +24,7 @@ struct WrappedIntroView: View {
   var body: some View {
     NavigationStack(path: $path) {
       VStack {
-        Text("Welcome to your 2025 Splajompy Rejomp!")
+        Text("Welcome to your 2026 Splajompy Rejomp!")
           .fontWeight(.bold)
           .font(.title2)
           .fontDesign(.rounded)
@@ -140,7 +140,7 @@ struct WrappedIntroView: View {
           .closeToolbar(onDismiss: dismiss.callAsFunction)
           .postHogScreenView()
       case .activity:
-        YearlyActivityView(
+        WrappedActivityView(
           data: data,
           onContinue: { path.append(.mostLikedPost) }
         )

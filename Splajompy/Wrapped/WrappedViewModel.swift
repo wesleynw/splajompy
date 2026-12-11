@@ -13,9 +13,11 @@ struct WrappedData: Decodable {
 }
 
 struct ActivityOverviewData: Decodable {
-  let activityCountCeiling: Int
-  let counts: [String: Int]
-  let mostActiveDay: String
+  let totalCount: Int
+  let postCount: Int
+  let commentCount: Int
+  let likeCount: Int
+  let imageCount: Int
 }
 
 struct SliceData: Decodable {

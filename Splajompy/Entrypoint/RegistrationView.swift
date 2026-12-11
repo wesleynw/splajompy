@@ -1,3 +1,4 @@
+import PostHog
 import SwiftUI
 
 struct RegistrationView: View {
@@ -11,10 +12,13 @@ struct RegistrationView: View {
           switch route {
           case .emailVerify:
             EmailVerifyView(viewModel: $viewModel)
+              .postHogScreenView()
           case .usernameEntry:
             UsernameEntryView(viewModel: $viewModel)
+              .postHogScreenView()
           case .passwordEntry:
             PasswordEntryView(viewModel: $viewModel)
+              .postHogScreenView()
           }
         }
     }
