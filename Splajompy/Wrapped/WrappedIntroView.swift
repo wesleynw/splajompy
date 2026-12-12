@@ -136,7 +136,7 @@ struct WrappedIntroView: View {
     case .loaded(let data):
       switch page {
       case .weeklyActivity:
-        WeeklyActivityView(data: data, onContinue: { path.append(.activity) })
+        WrappedActivityView(data: data, onContinue: { path.append(.activity) })
           .closeToolbar(onDismiss: dismiss.callAsFunction)
           .postHogScreenView()
       case .activity:

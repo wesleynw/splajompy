@@ -1,43 +1,42 @@
 import SwiftUI
 
-let days = ["Sun", "Mo", "Tu", "We", "Th", "Fr", "Sat"]
+let hours = [
+  "12AM", "1AM", "2AM", "3AM", "4AM", "5AM", "6AM", "7AM", "8AM", "9AM", "10AM",
+  "11AM", "12PM", "1PM", "2PM", "3PM", "4PM", "5PM", "6PM", "7PM", "8PM", "9PM",
+  "10PM", "11PM",
+]
 
-struct WeeklyActivityView: View {
+struct WrappedHourlyActivityView: View {
   var data: WrappedData
   var onContinue: () -> Void
-  @State private var animatedHeights: [CGFloat] = Array(repeating: 0, count: 7)
+  @State private var animatedHeights: [CGFloat] = Array(repeating: 0, count: 24)
   @State private var isShowingIntroText: Bool = true
   @State private var isShowingContinueButton: Bool = false
 
   var body: some View {
-    ZStack {
-      CircuitBoardBackground()
-
+    VStack {
       if isShowingIntroText {
-        Text("What does a week on Splajompy look like for you?")
+        Text("What does a day on Splajompy look like for you?")
           .fontDesign(.rounded)
           .font(.title2)
           .fontWeight(.bold)
           .multilineTextAlignment(.center)
           .padding()
-          .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-              withAnimation {
-                isShowingIntroText = false
-              }
-            }
+          .task {
+            try? await Task.sleep(for: Duration.seconds(2.5))
+            isShowingIntroText = false
           }
       } else {
         GeometryReader { proxy in
           VStack {
-            Text("Your week in Splajompy")
+            Text("Your day in Splajompy")
               .fontDesign(.rounded)
               .font(.title2)
               .fontWeight(.black)
               .padding(.bottom, 20)
 
             HStack {
-              ForEach(Array(days.enumerated()), id: \.offset) { index, elem in
+              ForEach(Array(hours.enumerated()), id: \.offset) { index, elem in
                 VStack {
                   ZStack(alignment: .bottom) {
                     RoundedRectangle(cornerRadius: 20)
@@ -61,7 +60,7 @@ struct WeeklyActivityView: View {
                       .compositingGroup()
                   }
                   Text(elem)
-                    .fontWeight(.black)
+                    .font(.callout)
                     .fontDesign(.rounded)
                 }
                 .frame(maxWidth: .infinity)
@@ -69,10 +68,10 @@ struct WeeklyActivityView: View {
             }
             .padding()
             .onAppear {
-              for index in 0..<7 {
+              for index in 0..<24 {
                 withAnimation(.bouncy.delay(Double(index) * 0.4)) {
                   animatedHeights[index] = CGFloat(
-                    data.weeklyActivityData[index]
+                    data.hourlyActivityData[index]
                   )
                 }
               }
@@ -106,59 +105,10 @@ struct WeeklyActivityView: View {
       }
     }
     .background(.blue.gradient.secondary)
-  }
-}
-
-struct CircuitBoardBackground: View {
-  var body: some View {
-    Canvas { context, size in
-      let gridSize: CGFloat = 50
-
-      for row in 0..<Int(size.height / gridSize) {
-        for col in 0..<Int(size.width / gridSize) {
-          let x = CGFloat(col) * gridSize
-          let y = CGFloat(row) * gridSize
-
-          if Bool.random() {
-            var path = Path()
-            path.move(to: CGPoint(x: x + gridSize / 2, y: y))
-            path.addLine(to: CGPoint(x: x + gridSize / 2, y: y + gridSize))
-            context.stroke(
-              path,
-              with: .color(.primary.opacity(0.08)),
-              lineWidth: 1
-            )
-          }
-
-          if Bool.random() {
-            var path = Path()
-            path.move(to: CGPoint(x: x, y: y + gridSize / 2))
-            path.addLine(to: CGPoint(x: x + gridSize, y: y + gridSize / 2))
-            context.stroke(
-              path,
-              with: .color(.primary.opacity(0.08)),
-              lineWidth: 1
-            )
-          }
-
-          context.fill(
-            Path(
-              ellipseIn: CGRect(
-                x: x + gridSize / 2 - 2,
-                y: y + gridSize / 2 - 2,
-                width: 4,
-                height: 4
-              )
-            ),
-            with: .color(.primary.opacity(0.1))
-          )
-        }
-      }
-    }
-    .ignoresSafeArea()
+    .animation(.default, value: isShowingIntroText)
   }
 }
 
 #Preview {
-  WeeklyActivityView(data: Mocks.wrappedData, onContinue: {})
+  WrappedHourlyActivityView(data: Mocks.wrappedData, onContinue: {})
 }

@@ -2,7 +2,7 @@ import Foundation
 
 struct WrappedData: Decodable {
   let activityData: ActivityOverviewData
-  let weeklyActivityData: [Int]
+  let hourlyActivityData: [Int]
   let sliceData: SliceData
   let comparativePostStatisticsData: ComparativePostStatisticsData
   let mostLikedPost: DetailedPost

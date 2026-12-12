@@ -123,15 +123,13 @@ struct Mocks {
       likeCount: 100,
       imageCount: 20
     ),
-    weeklyActivityData: [
-      87,
-      77,
-      100,
-      92,
-      78,
-      79,
-      91,
+    hourlyActivityData: [
+      15, 7, 2, 0, 2, 7,
+      15, 25, 37, 50, 63, 75,
+      85, 93, 98, 100, 98, 93,
+      85, 75, 63, 50, 37, 25,
     ],
+
     sliceData: SliceData(
       percent: 5,
       postComponent: 1.5,
