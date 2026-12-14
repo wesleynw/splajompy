@@ -5,7 +5,7 @@ struct WrappedData: Decodable {
   let weeklyActivityData: [Int]
   let sliceData: SliceData
   let comparativePostStatisticsData: ComparativePostStatisticsData
-  let mostLikedPost: DetailedPost
+  let mostLikedPost: PostDTO
   let favoriteUsers: [FavoriteUserData]
   let totalWordCount: Int
   let controversialPoll: Poll?

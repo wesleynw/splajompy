@@ -3,7 +3,6 @@ import SwiftUI
 
 struct StandalonePostView: View {
   let postId: Int
-  var postManager: PostStore
 
   @State private var viewModel: ViewModel
   @State private var commentsViewModel: CommentsContainerView.ViewModel
@@ -11,40 +10,25 @@ struct StandalonePostView: View {
 
   @Environment(\.dismiss) private var dismiss
 
-  init(postId: Int, postManager: PostStore) {
+  init(postId: Int, postCache: PostCache = .shared) {
     self.postId = postId
-    self.postManager = postManager
     _viewModel = State(
-      wrappedValue: ViewModel(postId: postId, postManager: postManager)
+      wrappedValue: ViewModel(postId: postId, postCache: postCache)
     )
     _commentsViewModel = State(
       wrappedValue: CommentsContainerView.ViewModel(
         postId: postId,
-        postManager: postManager
+        postCache: postCache
       )
     )
   }
 
   var body: some View {
-    let handlePostDeleted: () -> Void = {  // TODO: wtf is this?
-      Task {
-        await postManager.deletePost(id: postId)
-        dismiss()
-      }
-    }
-
     ScrollViewReader { proxy in
       ScrollView {
         if case .loaded(let post) = viewModel.state {
           VStack {
-            PostView(
-              post: post,
-              showAuthor: true,
-              isStandalone: true,
-              postManager: postManager,
-              onLikeButtonTapped: { viewModel.toggleLike() },
-              onPostDeleted: handlePostDeleted
-            )
+            PostView(post: post, showAuthor: true, isStandalone: true)
             .allowsHitTesting(
               commentsViewModel.respondingToComment?.commentId == nil
             )
@@ -55,7 +39,6 @@ struct StandalonePostView: View {
 
             CommentsContainerView(
               postId: postId,
-              postManager: postManager,
               viewModel: commentsViewModel,
               replyNamespace: replyNamespace,
               enableReplySwipeGesture: true,
@@ -106,7 +89,7 @@ struct StandalonePostView: View {
       .scrollDismissesKeyboard(.interactively)
       .scrollDisabled(commentsViewModel.respondingToComment?.commentId != nil)
       .refreshable {
-        async let post: () = await viewModel.load(resetLoadingState: false)
+        async let post: () = await viewModel.load()
         async let comments: () = await commentsViewModel.loadComments(
           useLoadingState: false
         )
@@ -127,14 +110,12 @@ struct StandalonePostView: View {
         #endif
 
         ToolbarItem {
-          let post: ObservablePost? =
+          let post: Post? =
             if case .loaded(let p) = viewModel.state { p } else { nil }
           PostActionMenu(
             post: post,
             showAuthor: true,
-            onPostDeleted: handlePostDeleted,
-            onPostPinned: {},
-            onPostUnpinned: {}
+            onPostDeleted: { dismiss() }
           ) {
             Label("More", systemImage: "ellipsis.circle")
           }
@@ -152,10 +133,9 @@ struct StandalonePostView: View {
 
 #Preview {
   NavigationStack {
-    StandalonePostView(
-      postId: 4315,
-      postManager: PostStore(postService: MockPostService())
-    )
-    .environment(AuthManager())
+    let postCache = PostCache(postService: MockPostService())
+    StandalonePostView(postId: 4315, postCache: postCache)
+      .environment(AuthManager())
+      .environment(postCache)
   }
 }

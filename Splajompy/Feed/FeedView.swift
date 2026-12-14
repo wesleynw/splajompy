@@ -8,13 +8,9 @@ struct FeedView: View {
 
   @Environment(\.scenePhase) private var scenePhase
 
-  var postManager: PostStore
-
   @AppStorage("selectedFeedType") private var selectedFeedType: FeedType = .all
 
-  init(postManager: PostStore) {
-    self.postManager = postManager
-
+  init() {
     let savedFeedType: FeedType
     if let raw = UserDefaults.standard.string(forKey: "selectedFeedType"),
       let feedType = FeedType(rawValue: raw)
@@ -25,10 +21,7 @@ struct FeedView: View {
     }
 
     _viewModel = State(
-      wrappedValue: FeedViewModel(
-        feedType: savedFeedType,
-        postManager: postManager
-      )
+      wrappedValue: FeedViewModel(feedType: savedFeedType)
     )
   }
 
@@ -164,8 +157,8 @@ struct FeedView: View {
   private var mainContent: some View {
     ScrollView(.vertical) {
       LazyVStack(spacing: 0) {
-        if case .loaded(let posts) = viewModel.state, !posts.isEmpty {
-          postList(posts: posts)
+        if !viewModel.visiblePosts.isEmpty {
+          postList(posts: viewModel.visiblePosts)
 
           FeedFooterView(
             showCaughtUpBanner: viewModel.isShowingCaughtUpFooter
@@ -220,8 +213,8 @@ struct FeedView: View {
             }
           }
         }
-      case .loaded(let posts):
-        if posts.isEmpty {
+      case .loaded:
+        if viewModel.visiblePosts.isEmpty {
           emptyMessage
         }
       case .failed(let error):
@@ -238,20 +231,12 @@ struct FeedView: View {
   }
 
   @ContentBuilder
-  private func postList(posts: [ObservablePost]) -> some View {
+  private func postList(posts: [Post]) -> some View {
     ForEach(Array(posts.enumerated()), id: \.element.id) {
       index,
       post in
 
-      PostView(
-        post: post,
-        showAuthor: true,
-        postManager: postManager,
-        onLikeButtonTapped: {
-          Task { await viewModel.toggleLike(on: post) }
-        },
-        onPostDeleted: { viewModel.deletePost(on: post) }
-      )
+      PostView(post: post, showAuthor: true)
       .onAppear {
         viewModel.handlePostAppear(for: post, at: index)
       }

@@ -5,7 +5,7 @@ enum FeedState {
   case idle
   case loading
   case caughtUp
-  case loaded([ObservablePost])
+  case loaded([Post])
   case failed(Error)
 }
 
@@ -29,7 +29,7 @@ extension Foundation.Notification.Name {
 
   private var cursor: Date?
   private let fetchLimit = 10
-  private var postManager: PostStore
+  private let postCache: PostCache
 
   private var sessionStartTimestamp: Date = Date()
   private var sessionEndTimestamp: Date = Date()
@@ -38,10 +38,10 @@ extension Foundation.Notification.Name {
 
   private var postIdsSeen: Set<Int> = Set()
 
-  init(feedType: FeedType, userId: Int? = nil, postManager: PostStore) {
+  init(feedType: FeedType, userId: Int? = nil, postCache: PostCache = .shared) {
     self.feedType = feedType
     self.userId = userId
-    self.postManager = postManager
+    self.postCache = postCache
   }
 
   var isLoading: Bool {
@@ -50,6 +50,12 @@ extension Foundation.Notification.Name {
     }
 
     return false
+  }
+
+  /// Posts to display, excluding any deleted anywhere in the app.
+  var visiblePosts: [Post] {
+    guard case .loaded(let posts) = state else { return [] }
+    return posts.filter { !$0.isDeleted }
   }
 
   func loadPosts(preserveCurrentState: Bool = false, reset: Bool = false) async {
@@ -69,7 +75,7 @@ extension Foundation.Notification.Name {
       state = .loading
     }
 
-    let result = await postManager.loadFeed(
+    let result = await postCache.loadFeed(
       feedType: feedType,
       userId: userId,
       beforeTimestamp: cursor,
@@ -85,7 +91,7 @@ extension Foundation.Notification.Name {
 
       let caughtUpCursor = SessionHistoryService.getCatchUpThreshold(feedType: feedType)
       if let caughtUpCursor,
-        let mostRecentPostTimestamp = newPosts.first?.post.createdAt,
+        let mostRecentPostTimestamp = newPosts.first?.createdAt,
         caughtUpCursor > mostRecentPostTimestamp,
         !isCaughtUpFooterDismissed,
         isCaughtUpFeatureEnabled
@@ -96,14 +102,14 @@ extension Foundation.Notification.Name {
 
       // will we catch up?
       if let caughtUpCursor,
-        newPosts.contains(where: { $0.post.createdAt < caughtUpCursor }),
+        newPosts.contains(where: { $0.createdAt < caughtUpCursor }),
         !isCaughtUpFooterDismissed, isCaughtUpFeatureEnabled
       {
-        newPosts = newPosts.filter({ $0.post.createdAt > caughtUpCursor })
+        newPosts = newPosts.filter({ $0.createdAt > caughtUpCursor })
         isShowingCaughtUpFooter = true
       }
 
-      cursor = newPosts.last?.post.createdAt ?? cursor
+      cursor = newPosts.last?.createdAt ?? cursor
       canLoadMore = newPosts.count >= fetchLimit  // this is dumb, need a flag from API
 
       // append to feed
@@ -114,25 +120,6 @@ extension Foundation.Notification.Name {
       }
     case .failure(let error):
       state = .failed(error)
-    }
-  }
-
-  func toggleLike(on post: ObservablePost) async {
-    await postManager.togglePostLiked(id: post.id)
-  }
-
-  func incrementCommentCount(on post: ObservablePost) async {
-    postManager.incrementCommentCount(for: post.id)
-  }
-
-  func deletePost(on post: ObservablePost) {
-    guard case .loaded(let posts) = state else { return }
-    withAnimation {
-      state = .loaded(posts.filter { $0.id != post.id })
-    }
-    PostHogSDK.shared.capture("post_deleted")
-    Task {
-      await postManager.deletePost(id: post.id)
     }
   }
 
@@ -159,19 +146,19 @@ extension Foundation.Notification.Name {
     await loadPosts(preserveCurrentState: true)
   }
 
-  func handlePostAppear(for post: ObservablePost, at index: Int) {
+  func handlePostAppear(for post: Post, at index: Int) {
     markPostAsSeen(for: post)
     loadMorePostsIfNeeded(at: index)
     postIdsSeen.insert(post.id)
   }
 
-  private func markPostAsSeen(for post: ObservablePost) {
-    sessionStartTimestamp = min(sessionStartTimestamp, post.post.createdAt)
+  private func markPostAsSeen(for post: Post) {
+    sessionStartTimestamp = min(sessionStartTimestamp, post.createdAt)
   }
 
   private func loadMorePostsIfNeeded(at index: Int) {
-    guard case .loaded(let currentPostIds) = state,
-      index >= currentPostIds.count - 3,
+    guard case .loaded = state,
+      index >= visiblePosts.count - 3,
       canLoadMore,
       !isLoadingMore
     else { return }

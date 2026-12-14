@@ -10,7 +10,7 @@ struct CommentViewModelTests {
     let viewModel = CommentsContainerView.ViewModel(
       postId: 0,
       service: service,
-      postManager: PostStore(postService: MockPostService())
+      postCache: PostCache(postService: MockPostService())
     )
 
     await viewModel.loadComments()
@@ -65,22 +65,19 @@ struct CommentViewModelTests {
     #expect(updatedParent.children?.first?.isLiked == false)
   }
 
-  @Test @MainActor func loadComments_UpdatesPostStoreCommentCount() async throws {
+  @Test @MainActor func loadComments_UpdatesCachedPostCommentCount() async throws {
     let service = MockCommentService()
     let postService = MockPostService()
-    let postStore = PostStore(postService: postService)
+    let postCache = PostCache(postService: postService)
 
-    var targetPost = await postStore.loadSingleCachedPost(postId: 0)
-    guard case .loaded(let observablePost) = targetPost else {
-      Issue.record("Expected .loaded, got \(targetPost)")
-      return
-    }
-    #expect(observablePost.commentCount == 0)
+    // Every screen holds this same instance, so asserting on it covers all of them.
+    let post = try await postCache.loadPost(id: 0).get()
+    #expect(post.commentCount == 0)
 
     let viewModel = CommentsContainerView.ViewModel(
       postId: 0,
       service: service,
-      postManager: postStore
+      postCache: postCache
     )
 
     viewModel.text = NSAttributedString(string: "comment0")
@@ -100,12 +97,8 @@ struct CommentViewModelTests {
 
     await viewModel.loadComments()
 
-    targetPost = await postStore.loadSingleCachedPost(postId: 0)
-    guard case .loaded(let observablePost) = targetPost else {
-      Issue.record("Expected .loaded, got \(targetPost)")
-      return
-    }
-    #expect(observablePost.commentCount == 2)
+    #expect(postCache.post(id: 0) === post)
+    #expect(post.commentCount == 2)
 
     guard case .loaded(let currentComments) = viewModel.state else {
       Issue.record("Expected .loaded, got \( viewModel.state)")
@@ -121,11 +114,6 @@ struct CommentViewModelTests {
     }
 
     #expect(currentComments.count == 1)
-    targetPost = await postStore.loadSingleCachedPost(postId: 0)
-    guard case .loaded(let observablePost) = targetPost else {
-      Issue.record("Expected .loaded, got \(targetPost)")
-      return
-    }
-    #expect(observablePost.commentCount == 1)
+    #expect(post.commentCount == 1)
   }
 }

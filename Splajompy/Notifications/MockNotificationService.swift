@@ -61,7 +61,7 @@ class MockNotificationService: @unchecked Sendable, NotificationServiceProtocol 
           Facet(type: "mention", userId: 25, indexStart: 0, indexEnd: 5)
         ],
         notificationType: "like",
-        post: Post(
+        post: BasicPost(
           postId: 2001,
           userId: 6,
           text: "just discovered this amazing coffee shop",
@@ -88,7 +88,7 @@ class MockNotificationService: @unchecked Sendable, NotificationServiceProtocol 
           Facet(type: "mention", userId: 6, indexStart: 0, indexEnd: 7)
         ],
         notificationType: "mention",
-        post: Post(
+        post: BasicPost(
           postId: 2003,
           userId: 1,
           text: "@wesley you up rn?",
@@ -117,7 +117,7 @@ class MockNotificationService: @unchecked Sendable, NotificationServiceProtocol 
           Facet(type: "mention", userId: 103, indexStart: 0, indexEnd: 11)
         ],
         notificationType: "like",
-        post: Post(
+        post: BasicPost(
           postId: 2004,
           userId: 15,
           text: "weekend farmers market haul",
@@ -150,7 +150,7 @@ class MockNotificationService: @unchecked Sendable, NotificationServiceProtocol 
           Facet(type: "mention", userId: 112, indexStart: 0, indexEnd: 9)
         ],
         notificationType: "like",
-        post: Post(
+        post: BasicPost(
           postId: 2001,
           userId: 6,
           text: "just discovered this amazing coffee shop",
@@ -177,7 +177,7 @@ class MockNotificationService: @unchecked Sendable, NotificationServiceProtocol 
           Facet(type: "mention", userId: 97, indexStart: 0, indexEnd: 6)
         ],
         notificationType: "comment",
-        post: Post(
+        post: BasicPost(
           postId: 2005,
           userId: 30,
           text: "thoughts on the new season finale?",
