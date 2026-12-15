@@ -2,11 +2,17 @@
 INSERT INTO likes (post_id, comment_id, user_id)
 VALUES ($1, $2, $3);
 
--- name: RemoveLike :exec
+-- name: RemovePostLike :exec
 DELETE FROM likes
 WHERE post_id = $1
 AND user_id = $2
-AND (sqlc.narg(comment_id)::int IS NULL OR comment_id = sqlc.narg(comment_id)::int);
+AND comment_id IS NULL;
+
+-- name: RemoveCommentLike :exec
+DELETE FROM likes
+WHERE post_id = $1
+AND user_id = $2
+AND comment_id = $3;
 
 -- name: GetIsPostLikedByUser :one
 SELECT EXISTS (
