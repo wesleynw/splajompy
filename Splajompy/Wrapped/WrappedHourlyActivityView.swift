@@ -9,7 +9,7 @@ let hours = [
 struct WrappedHourlyActivityView: View {
   var data: WrappedData
   var onContinue: () -> Void
-  @State private var animatedHeights: [CGFloat] = Array(repeating: 0, count: 24)
+  @State private var animatedWidths: [CGFloat] = Array(repeating: 0, count: 24)
   @State private var isShowingIntroText: Bool = true
   @State private var isShowingContinueButton: Bool = false
 
@@ -35,48 +35,53 @@ struct WrappedHourlyActivityView: View {
               .fontWeight(.black)
               .padding(.bottom, 20)
 
-            HStack {
-              ForEach(Array(hours.enumerated()), id: \.offset) { index, elem in
-                VStack {
-                  ZStack(alignment: .bottom) {
-                    RoundedRectangle(cornerRadius: 20)
-                      .frame(height: proxy.size.height / 2.5)
-                      .foregroundStyle(.thinMaterial)
-                      .overlay {
-                        RoundedRectangle(cornerRadius: 20)
-                          .stroke(.gray.secondary)
-                      }
+            let rowHeight = max((proxy.size.height * 0.7) / CGFloat(hours.count), 8)
 
-                    RoundedRectangle(cornerRadius: 20)
-                      .frame(
-                        height: proxy.size.height / 2.5
-                          * animatedHeights[index] / 100
-                      )
-                      .foregroundStyle(.green.gradient)
-                      .shadow(
-                        color: .green,
-                        radius: 1
-                      )
-                      .compositingGroup()
-                  }
+            VStack(spacing: 2) {
+              ForEach(Array(hours.enumerated()), id: \.offset) { index, elem in
+                HStack(spacing: 8) {
                   Text(elem)
-                    .font(.callout)
+                    .font(.caption2)
+                    .fontWeight(.semibold)
                     .fontDesign(.rounded)
+                    .monospacedDigit()
+                    .frame(width: 40, alignment: .trailing)
+
+                  GeometryReader { barProxy in
+                    ZStack(alignment: .leading) {
+                      Capsule()
+                        .foregroundStyle(.thinMaterial)
+                        .overlay {
+                          Capsule()
+                            .stroke(.gray.secondary)
+                        }
+
+                      Capsule()
+                        .frame(width: barProxy.size.width * animatedWidths[index])
+                        .foregroundStyle(.green.gradient)
+                        .shadow(color: .green, radius: 1)
+                        .compositingGroup()
+                    }
+                  }
                 }
-                .frame(maxWidth: .infinity)
+                .frame(height: rowHeight)
               }
             }
-            .padding()
+            .padding(.horizontal)
             .onAppear {
-              for index in 0..<24 {
-                withAnimation(.bouncy.delay(Double(index) * 0.4)) {
-                  animatedHeights[index] = CGFloat(
-                    data.hourlyActivityData[index]
-                  )
+              let values = (0..<hours.count).map { index in
+                index < data.hourlyActivityData.count
+                  ? data.hourlyActivityData[index] : 0
+              }
+              let maxValue = CGFloat(max(values.max() ?? 0, 1))
+
+              for index in 0..<hours.count {
+                withAnimation(.bouncy.delay(Double(index) * 0.06)) {
+                  animatedWidths[index] = CGFloat(values[index]) / maxValue
                 }
               }
 
-              DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
+              DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
                 withAnimation {
                   isShowingContinueButton = true
                 }
