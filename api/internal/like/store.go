@@ -19,9 +19,15 @@ func (r Store) AddLike(ctx context.Context, userId int, postId int, commentId *i
 	})
 }
 
-// RemoveLike removes a like from a post or comment
 func (r Store) RemoveLike(ctx context.Context, userId int, postId int, commentId *int) error {
-	return r.querier.RemoveLike(ctx, queries.RemoveLikeParams{
+	if commentId == nil {
+		return r.querier.RemovePostLike(ctx, queries.RemovePostLikeParams{
+			PostID: postId,
+			UserID: userId,
+		})
+	}
+
+	return r.querier.RemoveCommentLike(ctx, queries.RemoveCommentLikeParams{
 		PostID:    postId,
 		UserID:    userId,
 		CommentID: commentId,
