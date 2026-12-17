@@ -1,0 +1,13 @@
+name: local
+variables:
+  - name: apiUrl
+    value: http://localhost:8080
+  - secret: true
+    name: login_username
+    description: ""
+  - secret: true
+    name: login_password
+    description: ""
+  - secret: true
+    name: authToken
+    description: ""

@@ -109,3 +109,28 @@ func TestPostAndCommentLiking_Succeeds(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, true, is_liked)
 }
+
+func TestRemovePostLike_KeepsCommentLikes(t *testing.T) {
+	env := setupTest(t)
+
+	user0 := testutil.CreateTestUser(t, env.userRepository, "user0")
+
+	post0, err := env.postRepository.InsertPost(t.Context(), user0.UserID, new("test"), nil, nil, new(models.VisibilityPublic))
+	require.NoError(t, err)
+
+	comment0, err := env.commentRepository.AddCommentToPost(t.Context(), user0.UserID, post0.PostID, "test comment", nil, nil)
+	require.NoError(t, err)
+
+	require.NoError(t, env.likeRepository.AddLike(t.Context(), user0.UserID, post0.PostID, nil))
+	require.NoError(t, env.likeRepository.AddLike(t.Context(), user0.UserID, post0.PostID, &comment0.CommentID))
+
+	require.NoError(t, env.likeRepository.RemoveLike(t.Context(), user0.UserID, post0.PostID, nil))
+
+	isLiked, err := env.likeRepository.IsLiked(t.Context(), user0.UserID, post0.PostID, nil)
+	require.NoError(t, err)
+	assert.False(t, isLiked)
+
+	isLiked, err = env.likeRepository.IsLiked(t.Context(), user0.UserID, post0.PostID, &comment0.CommentID)
+	require.NoError(t, err)
+	assert.True(t, isLiked)
+}
