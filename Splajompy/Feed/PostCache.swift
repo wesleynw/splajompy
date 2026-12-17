@@ -1,11 +1,6 @@
 import PostHog
 import SwiftUI
 
-/// An identity map for posts: guarantees one `Post` instance per post ID for the lifetime
-/// of the session, so every screen observes the same object.
-///
-/// Feeds and other screens own their own ordering (an array of `Post` references); this
-/// type only dedupes and performs post actions with optimistic updates.
 @MainActor @Observable
 final class PostCache {
   static let shared = PostCache()
@@ -19,13 +14,10 @@ final class PostCache {
     self.postService = postService
   }
 
-  // MARK: - Identity map
-
   func post(id: Int) -> Post? {
     posts[id]
   }
 
-  /// Returns the canonical instance for this post, updating it in place if it already exists.
   @discardableResult
   func upsert(_ dto: PostDTO) -> Post {
     if let existing = posts[dto.id] {
@@ -45,8 +37,6 @@ final class PostCache {
     posts.removeAll()
   }
 
-  // MARK: - Loading
-
   func loadPost(id: Int) async -> Result<Post, Error> {
     await postService.getPostById(postId: id).map { upsert($0) }
   }
@@ -65,8 +55,6 @@ final class PostCache {
     )
     .map { upsert($0) }
   }
-
-  // MARK: - Actions
 
   func toggleLike(_ post: Post) async {
     let wasLiked = post.isLiked
@@ -96,7 +84,6 @@ final class PostCache {
     }
   }
 
-  /// Optimistically marks the post deleted (removing it from every list), reverting on failure.
   @discardableResult
   func delete(_ post: Post) async -> Bool {
     withAnimation { post.isDeleted = true }

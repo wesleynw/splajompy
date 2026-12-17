@@ -3,7 +3,6 @@ import SwiftUI
 struct PostActionMenu<MenuLabel: View>: View {
   let post: Post?
   var showAuthor: Bool
-  /// Called after the post is successfully deleted (e.g. to dismiss a detail screen).
   var onPostDeleted: (() -> Void)?
   var onPostPinned: (() -> Void)?
   var onPostUnpinned: (() -> Void)?

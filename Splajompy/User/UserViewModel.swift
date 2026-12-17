@@ -76,7 +76,6 @@ extension UserView {
       }
     }
 
-    /// Posts to display, excluding any deleted anywhere in the app.
     var visiblePosts: [Post] {
       guard case .loaded(let posts) = feedState else { return [] }
       return posts.filter { !$0.isDeleted }

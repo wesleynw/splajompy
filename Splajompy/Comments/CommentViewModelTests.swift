@@ -70,7 +70,6 @@ struct CommentViewModelTests {
     let postService = MockPostService()
     let postCache = PostCache(postService: postService)
 
-    // Every screen holds this same instance, so asserting on it covers all of them.
     let post = try await postCache.loadPost(id: 0).get()
     #expect(post.commentCount == 0)
 

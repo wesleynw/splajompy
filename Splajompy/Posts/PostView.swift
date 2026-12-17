@@ -5,7 +5,6 @@ struct PostView: View {
   @Bindable var post: Post
   var showAuthor: Bool = true
   var isStandalone: Bool = false
-  /// Profile-specific hooks for reordering the list after pinning.
   var onPostPinned: (() -> Void)?
   var onPostUnpinned: (() -> Void)?
 

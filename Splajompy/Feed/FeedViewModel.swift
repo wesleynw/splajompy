@@ -52,7 +52,6 @@ extension Foundation.Notification.Name {
     return false
   }
 
-  /// Posts to display, excluding any deleted anywhere in the app.
   var visiblePosts: [Post] {
     guard case .loaded(let posts) = state else { return [] }
     return posts.filter { !$0.isDeleted }

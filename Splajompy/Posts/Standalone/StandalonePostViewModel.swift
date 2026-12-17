@@ -20,8 +20,6 @@ extension StandalonePostView {
       self.postCache = postCache
     }
 
-    /// Shows the cached post immediately (e.g. when navigating from a feed), then refreshes it.
-    /// The refresh updates the same instance in place, so the feed sees fresh data too.
     func load() async {
       if let cached = postCache.post(id: postId) {
         state = .loaded(cached)
@@ -33,7 +31,6 @@ extension StandalonePostView {
       case .success(let post):
         state = .loaded(post)
       case .failure(let error):
-        // keep showing the cached copy if we have one
         if case .loaded = state { return }
         state = .failed(error)
       }

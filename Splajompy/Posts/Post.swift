@@ -1,11 +1,6 @@
 import Foundation
 import SwiftUI
 
-/// The single in-memory representation of a post.
-///
-/// There is never more than one `Post` instance per post ID — `PostCache` enforces this.
-/// Because every screen holds a reference to the same instance, mutating a property here
-/// (e.g. `isLiked`) updates every view that displays this post.
 @MainActor @Observable
 final class Post: Identifiable {
   let id: Int
@@ -15,7 +10,6 @@ final class Post: Identifiable {
   private(set) var text: String?
   private(set) var facets: [Facet]?
   private(set) var visibility: VisibilityType
-  /// Derived from `text` and `facets`; computed once per update rather than on every render.
   private(set) var richContent: AttributedString?
 
   var user: PublicUser
@@ -27,8 +21,6 @@ final class Post: Identifiable {
   var poll: Poll?
   var isPinned: Bool
 
-  /// Set when the post is deleted; lists filter these out so a deletion anywhere
-  /// removes the post everywhere.
   var isDeleted: Bool = false
 
   init(from dto: PostDTO) {
@@ -49,7 +41,6 @@ final class Post: Identifiable {
     self.isPinned = dto.isPinned
   }
 
-  /// Merges fresh server data into this instance in place.
   func update(from dto: PostDTO) {
     if text != dto.post.text {
       text = dto.post.text
