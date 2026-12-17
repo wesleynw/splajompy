@@ -133,10 +133,16 @@ struct UserView: View {
         ProgressView()
           .padding(.top)
       case .loaded:
-        if viewModel.visiblePosts.isEmpty {
-          emptyMessage
+        if viewModel.posts.isEmpty {
+          if viewModel.canLoadMorePosts {
+            ProgressView()
+              .padding(.top)
+              .onAppear { viewModel.loadMorePosts() }
+          } else {
+            emptyMessage
+          }
         } else {
-          postsContent(posts: viewModel.visiblePosts, scrollProxy: proxy)
+          postsContent(posts: viewModel.posts, scrollProxy: proxy)
         }
       case .failed(let error):
         ErrorScreen(
@@ -146,6 +152,7 @@ struct UserView: View {
         )
       }
     }
+    .animation(.default, value: viewModel.posts.map(\.id))
     #if os(macOS)
       .frame(maxWidth: 600)
       .frame(maxWidth: .infinity)

@@ -157,8 +157,8 @@ struct FeedView: View {
   private var mainContent: some View {
     ScrollView(.vertical) {
       LazyVStack(spacing: 0) {
-        if !viewModel.visiblePosts.isEmpty {
-          postList(posts: viewModel.visiblePosts)
+        if !viewModel.posts.isEmpty {
+          postList(posts: viewModel.posts)
 
           FeedFooterView(
             showCaughtUpBanner: viewModel.isShowingCaughtUpFooter
@@ -171,6 +171,7 @@ struct FeedView: View {
           )
         }
       }
+      .animation(.default, value: viewModel.posts.map(\.id))
     }
     .modify {
       if #available(iOS 26, macOS 26, *) {
@@ -214,8 +215,14 @@ struct FeedView: View {
           }
         }
       case .loaded:
-        if viewModel.visiblePosts.isEmpty {
-          emptyMessage
+        if viewModel.posts.isEmpty {
+          if viewModel.canLoadMore {
+            ProgressView()
+              .frame(maxWidth: .infinity, maxHeight: .infinity)
+              .onAppear { viewModel.loadMorePosts() }
+          } else {
+            emptyMessage
+          }
         }
       case .failed(let error):
         ErrorScreen(

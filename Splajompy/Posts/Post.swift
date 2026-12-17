@@ -21,8 +21,6 @@ final class Post: Identifiable {
   var poll: Poll?
   var isPinned: Bool
 
-  var isDeleted: Bool = false
-
   init(from dto: PostDTO) {
     self.id = dto.post.postId
     self.userId = dto.post.userId
@@ -56,6 +54,5 @@ final class Post: Identifiable {
     hasOtherLikes = dto.hasOtherLikes
     poll = dto.poll
     isPinned = dto.isPinned
-    isDeleted = false
   }
 }

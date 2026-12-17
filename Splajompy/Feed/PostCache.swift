@@ -1,13 +1,12 @@
+import Foundation
+import Observation
 import PostHog
-import SwiftUI
 
 @MainActor @Observable
 final class PostCache {
   static let shared = PostCache()
 
-  // Views observe individual `Post` instances, not the cache itself, so inserting into the
-  // cache shouldn't invalidate anything.
-  @ObservationIgnored private var posts: [Int: Post] = [:]
+  private var posts: [Int: Post] = [:]
   @ObservationIgnored private let postService: PostServiceProtocol
 
   init(postService: PostServiceProtocol = PostService()) {
@@ -16,6 +15,10 @@ final class PostCache {
 
   func post(id: Int) -> Post? {
     posts[id]
+  }
+
+  func posts(ids: [Int]) -> [Post] {
+    ids.compactMap { posts[$0] }
   }
 
   @discardableResult
@@ -79,21 +82,27 @@ final class PostCache {
       postId: post.id,
       optionIndex: optionIndex
     )
-    if case .failure = result {
-      post.poll = poll
+    if case .failure = result, post.poll?.currentUserVote == optionIndex {
+      post.poll?.voteTotal -= 1
+      post.poll?.options[optionIndex].voteTotal -= 1
+      post.poll?.currentUserVote = nil
     }
   }
 
   @discardableResult
   func delete(_ post: Post) async -> Bool {
-    withAnimation { post.isDeleted = true }
-    PostHogSDK.shared.capture("post_deleted")
+    posts[post.id] = nil
 
     let result = await postService.deletePost(postId: post.id)
     if case .failure = result {
-      withAnimation { post.isDeleted = false }
+      if posts[post.id] == nil {
+        posts[post.id] = post
+      }
       return false
     }
+
+    posts[post.id] = nil
+    PostHogSDK.shared.capture("post_deleted")
     return true
   }
 
@@ -127,7 +136,7 @@ final class PostCache {
       return nil
     }
     return posts.values.first {
-      $0.userId == currentUserId && $0.isPinned && !$0.isDeleted
+      $0.userId == currentUserId && $0.isPinned
     }
   }
 }

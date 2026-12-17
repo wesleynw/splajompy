@@ -40,7 +40,7 @@ extension UserView {
       case .success(let fetchedPosts):
         lastPostTimestamp = fetchedPosts.last?.createdAt
         canLoadMorePosts = fetchedPosts.count >= fetchLimit
-        feedState = .loaded(fetchedPosts)
+        feedState = .loaded(postIds: fetchedPosts.map(\.id))
       case .failure(let error):
         feedState = .failed(error)
       }
@@ -60,25 +60,26 @@ extension UserView {
 
       switch result {
       case .success(let fetchedPosts):
-        let existing: [Post] = {
-          if case .loaded(let existingPosts) = feedState {
-            return existingPosts
+        let existing: [Int] = {
+          if case .loaded(let existingIds) = feedState {
+            return existingIds
           }
           return []
         }()
 
-        let merged = reset ? fetchedPosts : existing + fetchedPosts
+        let fetchedIds = fetchedPosts.map(\.id)
+        let merged = reset ? fetchedIds : existing + fetchedIds
         lastPostTimestamp = fetchedPosts.last?.createdAt
         canLoadMorePosts = fetchedPosts.count >= fetchLimit
-        feedState = .loaded(merged)
+        feedState = .loaded(postIds: merged)
       case .failure(let error):
         feedState = .failed(error)
       }
     }
 
-    var visiblePosts: [Post] {
-      guard case .loaded(let posts) = feedState else { return [] }
-      return posts.filter { !$0.isDeleted }
+    var posts: [Post] {
+      guard case .loaded(let ids) = feedState else { return [] }
+      return postCache.posts(ids: ids)
     }
 
     func pinPost(_ post: Post) {
@@ -100,10 +101,12 @@ extension UserView {
     }
 
     func handlePostAppear(at index: Int, totalCount: Int) {
-      guard case .loaded(_) = feedState,
-        index >= totalCount - 3,
-        canLoadMorePosts,
-        !isLoadingMorePosts
+      guard index >= totalCount - 3 else { return }
+      loadMorePosts()
+    }
+
+    func loadMorePosts() {
+      guard case .loaded = feedState, canLoadMorePosts, !isLoadingMorePosts
       else { return }
 
       isLoadingMorePosts = true
@@ -114,35 +117,36 @@ extension UserView {
     }
 
     func reorderPostsForPin(pinningPost: Post) {
-      guard case .loaded(var currentPosts) = feedState else { return }
-
       // if the top post is being unpinned, move it to its chronological placement
-      if let previousPinnedPost = currentPosts.first,
+      if let previousPinnedPost = posts.first,
         previousPinnedPost.isPinned
       {
         repositionPostChronologically(previousPinnedPost)
       }
 
-      // move newly pinned post to top
-      currentPosts.removeAll { $0.id == pinningPost.id }
-      currentPosts.insert(pinningPost, at: 0)
+      guard case .loaded(var ids) = feedState else { return }
 
-      feedState = .loaded(currentPosts)
+      // move newly pinned post to top
+      ids.removeAll { $0 == pinningPost.id }
+      ids.insert(pinningPost.id, at: 0)
+
+      feedState = .loaded(postIds: ids)
     }
 
     private func repositionPostChronologically(
       _ post: Post,
     ) {
-      guard case .loaded(var currentPosts) = feedState else { return }
+      guard case .loaded(var ids) = feedState else { return }
 
-      if let insertIndex = currentPosts.firstIndex(where: {
-        $0.createdAt < post.createdAt
-      }) {
-        currentPosts.removeAll(where: { $0.id == post.id })
-        currentPosts.insert(post, at: insertIndex)
+      let others = posts.filter { $0.id != post.id }
+      if let insertBefore = others.first(where: { $0.createdAt < post.createdAt }),
+        let insertIndex = ids.filter({ $0 != post.id }).firstIndex(of: insertBefore.id)
+      {
+        ids.removeAll { $0 == post.id }
+        ids.insert(post.id, at: insertIndex)
       }
 
-      feedState = .loaded(currentPosts)
+      feedState = .loaded(postIds: ids)
     }
   }
 }

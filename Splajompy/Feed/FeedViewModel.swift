@@ -5,7 +5,7 @@ enum FeedState {
   case idle
   case loading
   case caughtUp
-  case loaded([Post])
+  case loaded(postIds: [Int])
   case failed(Error)
 }
 
@@ -52,9 +52,9 @@ extension Foundation.Notification.Name {
     return false
   }
 
-  var visiblePosts: [Post] {
-    guard case .loaded(let posts) = state else { return [] }
-    return posts.filter { !$0.isDeleted }
+  var posts: [Post] {
+    guard case .loaded(let ids) = state else { return [] }
+    return postCache.posts(ids: ids)
   }
 
   func loadPosts(preserveCurrentState: Bool = false, reset: Bool = false) async {
@@ -112,10 +112,11 @@ extension Foundation.Notification.Name {
       canLoadMore = newPosts.count >= fetchLimit  // this is dumb, need a flag from API
 
       // append to feed
-      if case .loaded(let currentPosts) = state, !reset {
-        state = .loaded(currentPosts + newPosts)
+      let newIds = newPosts.map(\.id)
+      if case .loaded(let currentIds) = state, !reset {
+        state = .loaded(postIds: currentIds + newIds)
       } else {
-        state = .loaded(newPosts)
+        state = .loaded(postIds: newIds)
       }
     case .failure(let error):
       state = .failed(error)
@@ -156,11 +157,12 @@ extension Foundation.Notification.Name {
   }
 
   private func loadMorePostsIfNeeded(at index: Int) {
-    guard case .loaded = state,
-      index >= visiblePosts.count - 3,
-      canLoadMore,
-      !isLoadingMore
-    else { return }
+    guard index >= posts.count - 3 else { return }
+    loadMorePosts()
+  }
+
+  func loadMorePosts() {
+    guard case .loaded = state, canLoadMore, !isLoadingMore else { return }
 
     Task {
       await loadPosts(preserveCurrentState: true)

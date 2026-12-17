@@ -46,17 +46,28 @@ struct PostCacheTests {
     #expect(cache.post(id: 0)?.isLiked == !wasLiked)
   }
 
-  @Test func delete_MarksPostDeleted() async throws {
+  @Test func delete_RemovesPostFromCache() async throws {
     let cache = PostCache(postService: MockPostService())
     let post = try await cache.loadPost(id: 0).get()
 
     let success = await cache.delete(post)
 
     #expect(success)
-    #expect(post.isDeleted)
+    #expect(cache.post(id: 0) == nil)
   }
 
-  @Test func delete_RevertsOnFailure() async {
+  @Test func delete_RemovesPostFromFeed() async throws {
+    let cache = PostCache(postService: MockPostService())
+    let viewModel = FeedViewModel(feedType: .all, postCache: cache)
+    await viewModel.loadPosts()
+    let post = try #require(viewModel.posts.first)
+
+    await cache.delete(post)
+
+    #expect(!viewModel.posts.contains { $0.id == post.id })
+  }
+
+  @Test func delete_RestoresPostOnFailure() async {
     let cache = PostCache(postService: MockPostService())
     // Mocks.post1 doesn't exist in the mock service, so the delete request fails.
     let post = cache.upsert(Mocks.post1)
@@ -64,6 +75,6 @@ struct PostCacheTests {
     let success = await cache.delete(post)
 
     #expect(!success)
-    #expect(!post.isDeleted)
+    #expect(cache.post(id: post.id) === post)
   }
 }
