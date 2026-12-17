@@ -29,13 +29,13 @@ struct StandalonePostView: View {
         if case .loaded(let post) = viewModel.state {
           VStack {
             PostView(post: post, showAuthor: true, isStandalone: true)
-            .allowsHitTesting(
-              commentsViewModel.respondingToComment?.commentId == nil
-            )
-            .animation(
-              .default,
-              value: commentsViewModel.respondingToComment?.commentId
-            )
+              .allowsHitTesting(
+                commentsViewModel.respondingToComment?.commentId == nil
+              )
+              .animation(
+                .default,
+                value: commentsViewModel.respondingToComment?.commentId
+              )
 
             CommentsContainerView(
               postId: postId,
