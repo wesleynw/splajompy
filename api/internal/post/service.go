@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/resend/resend-go/v4"
-	"golang.org/x/sync/errgroup"
 	"splajompy.com/api/v2/internal/bucket"
 	"splajompy.com/api/v2/internal/db"
 	"splajompy.com/api/v2/internal/db/queries"
@@ -175,21 +174,12 @@ func (s *Service) GetPostById(ctx context.Context, userId int, postId int) (*mod
 func (s *Service) getPostsByPostIDs(ctx context.Context, currentUser models.PublicUser, postIDs []int) ([]models.DetailedPost, error) {
 	posts := make([]models.DetailedPost, len(postIDs))
 
-	g, ctx := errgroup.WithContext(ctx)
-
 	for i, postID := range postIDs {
-		g.Go(func() error {
-			post, err := s.GetPostById(ctx, currentUser.UserID, postID)
-			if err != nil {
-				return fmt.Errorf("unable to retrieve post %d", postID)
-			}
-			posts[i] = *post
-			return nil
-		})
-	}
-
-	if err := g.Wait(); err != nil {
-		return nil, err
+		post, err := s.GetPostById(ctx, currentUser.UserID, postID)
+		if err != nil {
+			return nil, err
+		}
+		posts[i] = *post
 	}
 
 	return posts, nil
