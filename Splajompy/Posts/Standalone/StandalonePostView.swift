@@ -109,15 +109,15 @@ struct StandalonePostView: View {
           }
         #endif
 
-        ToolbarItem {
-          let post: Post? =
-            if case .loaded(let p) = viewModel.state { p } else { nil }
-          PostActionMenu(
-            post: post,
-            showAuthor: true,
-            onPostDeleted: { dismiss() }
-          ) {
-            Label("More", systemImage: "ellipsis.circle")
+        if case .loaded(let post) = viewModel.state {
+          ToolbarItem {
+            PostActionMenu(
+              post: post,
+              showAuthor: true,
+              onPostDeleted: { dismiss() }
+            ) {
+              Label("More", systemImage: "ellipsis.circle")
+            }
           }
         }
       }

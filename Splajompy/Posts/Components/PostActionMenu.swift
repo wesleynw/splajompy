@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct PostActionMenu<MenuLabel: View>: View {
-  let post: Post?
+  let post: Post
   var showAuthor: Bool
   var onPostDeleted: (() -> Void)?
   var onPostPinned: (() -> Void)?
@@ -16,7 +16,7 @@ struct PostActionMenu<MenuLabel: View>: View {
 
   var body: some View {
     Menu {
-      if let post, let currentUser = authManager.currentUser {
+      if let currentUser = authManager.currentUser {
         if currentUser.userId == post.user.userId {
           if !showAuthor {
             if post.isPinned {
@@ -76,7 +76,6 @@ struct PostActionMenu<MenuLabel: View>: View {
     } label: {
       label()
     }
-    .disabled(post == nil)
     .alert("Post Reported", isPresented: $showReportAlert) {
       Button("OK") {}
     } message: {
@@ -87,7 +86,6 @@ struct PostActionMenu<MenuLabel: View>: View {
       isPresented: $showDeleteConfirmation,
     ) {
       Button("Delete", role: .destructive) {
-        guard let post else { return }
         Task {
           if await postCache.delete(post) {
             onPostDeleted?()
