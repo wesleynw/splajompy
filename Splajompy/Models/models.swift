@@ -90,7 +90,7 @@ extension Facet: Comparable {
   }
 }
 
-struct Post: Decodable, Equatable {
+struct BasicPost: Decodable, Equatable {
   let postId: Int
   let userId: Int
   let text: String?
@@ -125,8 +125,8 @@ struct RelevantLike: Decodable, Equatable {
   let userId: Int
 }
 
-struct DetailedPost: Decodable, Equatable, Identifiable {
-  var post: Post
+struct PostDTO: Decodable, Equatable, Identifiable {
+  var post: BasicPost
   var user: PublicUser
   var isLiked: Bool
   var commentCount: Int

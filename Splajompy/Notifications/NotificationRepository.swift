@@ -17,7 +17,7 @@ struct Notification: Identifiable, Decodable, Equatable {
   let notificationType: String
   var hasNotificationActors: Bool? = nil
 
-  var post: Post?
+  var post: BasicPost?
   var comment: Comment?
 
   var id: Int { notificationId }

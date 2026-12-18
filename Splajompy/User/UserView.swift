@@ -15,7 +15,6 @@ struct UserView: View {
   @State private var viewModel: ViewModel
   @Environment(AuthManager.self) private var authManager
   @Environment(\.modelContext) private var context
-  var postManager: PostStore
 
   private var isProfileSelf: Bool {
     authManager.currentUser?.userId == self.userId
@@ -24,18 +23,13 @@ struct UserView: View {
   init(
     userId: Int,
     username: String,
-    postManager: PostStore,
     isProfileTab: Bool = false,
     viewModel: ViewModel? = nil
   ) {
     self.userId = userId
     self.username = username
     self.isProfileTab = isProfileTab
-    self.postManager = postManager
-    _viewModel = State(
-      wrappedValue: viewModel
-        ?? ViewModel(userId: userId, postManager: postManager)
-    )
+    _viewModel = State(wrappedValue: viewModel ?? ViewModel(userId: userId))
     _userModel = Query(filter: User.predicate(userId: userId))
   }
 
@@ -138,11 +132,17 @@ struct UserView: View {
       case .idle, .loading, .caughtUp:
         ProgressView()
           .padding(.top)
-      case .loaded(let posts):
-        if posts.isEmpty {
-          emptyMessage
+      case .loaded:
+        if viewModel.posts.isEmpty {
+          if viewModel.canLoadMorePosts {
+            ProgressView()
+              .padding(.top)
+              .onAppear { viewModel.loadMorePosts() }
+          } else {
+            emptyMessage
+          }
         } else {
-          postsContent(posts: posts, scrollProxy: proxy)
+          postsContent(posts: viewModel.posts, scrollProxy: proxy)
         }
       case .failed(let error):
         ErrorScreen(
@@ -152,6 +152,7 @@ struct UserView: View {
         )
       }
     }
+    .animation(.default, value: viewModel.posts.map(\.id))
     #if os(macOS)
       .frame(maxWidth: 600)
       .frame(maxWidth: .infinity)
@@ -160,7 +161,7 @@ struct UserView: View {
 
   @ViewBuilder
   private func postsContent(
-    posts: [ObservablePost],
+    posts: [Post],
     scrollProxy: ScrollViewProxy
   )
     -> some View
@@ -171,9 +172,6 @@ struct UserView: View {
       PostView(
         post: post,
         showAuthor: false,
-        postManager: postManager,
-        onLikeButtonTapped: { viewModel.toggleLike(on: post) },
-        onPostDeleted: { viewModel.deletePost(on: post) },
         onPostPinned: {
           viewModel.pinPost(post)
           DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -297,20 +295,20 @@ struct UserView: View {
 }
 
 #Preview {
-  let postManager = PostStore(postService: MockPostService())
+  let postCache = PostCache(postService: MockPostService())
 
   NavigationStack {
     UserView(
       userId: 1,
       username: "wesley",
-      postManager: postManager,
       isProfileTab: true,
       viewModel: UserView.ViewModel(
         userId: 1,
-        postManager: postManager,
+        postCache: postCache,
         profileService: MockProfileService()
       )
     )
     .environment(AuthManager())
+    .environment(postCache)
   }
 }

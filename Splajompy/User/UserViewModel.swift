@@ -1,4 +1,3 @@
-import PostHog
 import SwiftUI
 
 extension UserView {
@@ -7,7 +6,7 @@ extension UserView {
     private var profileService: UserStoreProtocol
     private var lastPostTimestamp: Date?
     private let fetchLimit = 10
-    var postManager: PostStore
+    private let postCache: PostCache
 
     var feedState: FeedState = .idle
     var updateError: String?
@@ -19,16 +18,16 @@ extension UserView {
 
     init(
       userId: Int,
-      postManager: PostStore,
+      postCache: PostCache = .shared,
       profileService: UserStoreProtocol = UserStore()
     ) {
       self.userId = userId
-      self.postManager = postManager
+      self.postCache = postCache
       self.profileService = profileService
     }
 
     func loadProfileAndPosts(reset: Bool = false) async {
-      async let postsResult = postManager.loadFeed(
+      async let postsResult = postCache.loadFeed(
         feedType: .profile,
         userId: userId,
         beforeTimestamp: nil,
@@ -39,9 +38,9 @@ extension UserView {
 
       switch posts {
       case .success(let fetchedPosts):
-        lastPostTimestamp = fetchedPosts.last?.post.createdAt
+        lastPostTimestamp = fetchedPosts.last?.createdAt
         canLoadMorePosts = fetchedPosts.count >= fetchLimit
-        feedState = .loaded(fetchedPosts)
+        feedState = .loaded(postIds: fetchedPosts.map(\.id))
       case .failure(let error):
         feedState = .failed(error)
       }
@@ -52,7 +51,7 @@ extension UserView {
         isLoadingMorePosts = false
       }
 
-      let result = await postManager.loadFeed(
+      let result = await postCache.loadFeed(
         feedType: .profile,
         userId: userId,
         beforeTimestamp: lastPostTimestamp,
@@ -61,54 +60,40 @@ extension UserView {
 
       switch result {
       case .success(let fetchedPosts):
-        let existing: [ObservablePost] = {
-          if case .loaded(let existingPosts) = feedState {
-            return existingPosts
+        let existing: [Int] = {
+          if case .loaded(let existingIds) = feedState {
+            return existingIds
           }
           return []
         }()
 
-        let merged = reset ? fetchedPosts : existing + fetchedPosts
-        lastPostTimestamp = fetchedPosts.last?.post.createdAt
+        let fetchedIds = fetchedPosts.map(\.id)
+        let merged = reset ? fetchedIds : existing + fetchedIds
+        lastPostTimestamp = fetchedPosts.last?.createdAt
         canLoadMorePosts = fetchedPosts.count >= fetchLimit
-        feedState = .loaded(merged)
+        feedState = .loaded(postIds: merged)
       case .failure(let error):
         feedState = .failed(error)
       }
     }
 
-    func toggleLike(on post: ObservablePost) {
-      Task {
-        await postManager.togglePostLiked(id: post.id)
-      }
+    var posts: [Post] {
+      guard case .loaded(let ids) = feedState else { return [] }
+      return postCache.posts(ids: ids)
     }
 
-    func deletePost(on post: ObservablePost) {
-      guard case .loaded(let currentPosts) = feedState else { return }
-
-      let updated = currentPosts.filter { $0.id != post.id }
-      withAnimation {
-        feedState = .loaded(updated)
-      }
-
-      PostHogSDK.shared.capture("post_deleted")
-      Task {  // TODO: optimistic update?
-        await postManager.deletePost(id: post.id)
-      }
-    }
-
-    func pinPost(_ post: ObservablePost) {
+    func pinPost(_ post: Post) {
       Task {
-        let success = await postManager.pinPost(id: post.id)
+        let success = await postCache.pin(post)
         if success {
           reorderPostsForPin(pinningPost: post)
         }
       }
     }
 
-    func unpinPost(_ post: ObservablePost) {
+    func unpinPost(_ post: Post) {
       Task {
-        let success = await postManager.unpinPost()
+        let success = await postCache.unpin(post)
         if success {
           repositionPostChronologically(post)
         }
@@ -116,10 +101,12 @@ extension UserView {
     }
 
     func handlePostAppear(at index: Int, totalCount: Int) {
-      guard case .loaded(_) = feedState,
-        index >= totalCount - 3,
-        canLoadMorePosts,
-        !isLoadingMorePosts
+      guard index >= totalCount - 3 else { return }
+      loadMorePosts()
+    }
+
+    func loadMorePosts() {
+      guard case .loaded = feedState, canLoadMorePosts, !isLoadingMorePosts
       else { return }
 
       isLoadingMorePosts = true
@@ -129,36 +116,37 @@ extension UserView {
       }
     }
 
-    func reorderPostsForPin(pinningPost: ObservablePost) {
-      guard case .loaded(var currentPosts) = feedState else { return }
-
+    func reorderPostsForPin(pinningPost: Post) {
       // if the top post is being unpinned, move it to its chronological placement
-      if let previousPinnedPost = currentPosts.first,
+      if let previousPinnedPost = posts.first,
         previousPinnedPost.isPinned
       {
         repositionPostChronologically(previousPinnedPost)
       }
 
-      // move newly pinned post to top
-      currentPosts.removeAll { $0.id == pinningPost.id }
-      currentPosts.insert(pinningPost, at: 0)
+      guard case .loaded(var ids) = feedState else { return }
 
-      feedState = .loaded(currentPosts)
+      // move newly pinned post to top
+      ids.removeAll { $0 == pinningPost.id }
+      ids.insert(pinningPost.id, at: 0)
+
+      feedState = .loaded(postIds: ids)
     }
 
     private func repositionPostChronologically(
-      _ post: ObservablePost,
+      _ post: Post,
     ) {
-      guard case .loaded(var currentPosts) = feedState else { return }
+      guard case .loaded(var ids) = feedState else { return }
 
-      if let insertIndex = currentPosts.firstIndex(where: {
-        $0.post.createdAt < post.post.createdAt
-      }) {
-        currentPosts.removeAll(where: { $0.id == post.id })
-        currentPosts.insert(post, at: insertIndex)
+      let others = posts.filter { $0.id != post.id }
+      if let insertBefore = others.first(where: { $0.createdAt < post.createdAt }),
+        let insertIndex = ids.filter({ $0 != post.id }).firstIndex(of: insertBefore.id)
+      {
+        ids.removeAll { $0 == post.id }
+        ids.insert(post.id, at: insertIndex)
       }
 
-      feedState = .loaded(currentPosts)
+      feedState = .loaded(postIds: ids)
     }
   }
 }

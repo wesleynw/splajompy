@@ -78,8 +78,8 @@ struct Mocks {
     displayProperties: UserDisplayProperties(fontChoiceId: 1)
   )
 
-  static let post1 = DetailedPost(
-    post: Post(
+  static let post1 = PostDTO(
+    post: BasicPost(
       postId: 2000,
       userId: 1,
       text:

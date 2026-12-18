@@ -8,13 +8,9 @@ struct FeedView: View {
 
   @Environment(\.scenePhase) private var scenePhase
 
-  var postManager: PostStore
-
   @AppStorage("selectedFeedType") private var selectedFeedType: FeedType = .all
 
-  init(postManager: PostStore) {
-    self.postManager = postManager
-
+  init() {
     let savedFeedType: FeedType
     if let raw = UserDefaults.standard.string(forKey: "selectedFeedType"),
       let feedType = FeedType(rawValue: raw)
@@ -25,10 +21,7 @@ struct FeedView: View {
     }
 
     _viewModel = State(
-      wrappedValue: FeedViewModel(
-        feedType: savedFeedType,
-        postManager: postManager
-      )
+      wrappedValue: FeedViewModel(feedType: savedFeedType)
     )
   }
 
@@ -164,8 +157,8 @@ struct FeedView: View {
   private var mainContent: some View {
     ScrollView(.vertical) {
       LazyVStack(spacing: 0) {
-        if case .loaded(let posts) = viewModel.state, !posts.isEmpty {
-          postList(posts: posts)
+        if !viewModel.posts.isEmpty {
+          postList(posts: viewModel.posts)
 
           FeedFooterView(
             showCaughtUpBanner: viewModel.isShowingCaughtUpFooter
@@ -178,6 +171,7 @@ struct FeedView: View {
           )
         }
       }
+      .animation(.default, value: viewModel.posts.map(\.id))
     }
     .modify {
       if #available(iOS 26, macOS 26, *) {
@@ -220,9 +214,15 @@ struct FeedView: View {
             }
           }
         }
-      case .loaded(let posts):
-        if posts.isEmpty {
-          emptyMessage
+      case .loaded:
+        if viewModel.posts.isEmpty {
+          if viewModel.canLoadMore {
+            ProgressView()
+              .frame(maxWidth: .infinity, maxHeight: .infinity)
+              .onAppear { viewModel.loadMorePosts() }
+          } else {
+            emptyMessage
+          }
         }
       case .failed(let error):
         ErrorScreen(
@@ -238,28 +238,20 @@ struct FeedView: View {
   }
 
   @ContentBuilder
-  private func postList(posts: [ObservablePost]) -> some View {
+  private func postList(posts: [Post]) -> some View {
     ForEach(Array(posts.enumerated()), id: \.element.id) {
       index,
       post in
 
-      PostView(
-        post: post,
-        showAuthor: true,
-        postManager: postManager,
-        onLikeButtonTapped: {
-          Task { await viewModel.toggleLike(on: post) }
-        },
-        onPostDeleted: { viewModel.deletePost(on: post) }
-      )
-      .onAppear {
-        viewModel.handlePostAppear(for: post, at: index)
-      }
-      .geometryGroup()
-      .transition(.opacity.combined(with: .scale(scale: 0.95)))
-      #if os(macOS)
-        .frame(maxWidth: 600)
-      #endif
+      PostView(post: post, showAuthor: true)
+        .onAppear {
+          viewModel.handlePostAppear(for: post, at: index)
+        }
+        .geometryGroup()
+        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+        #if os(macOS)
+          .frame(maxWidth: 600)
+        #endif
     }
   }
 
