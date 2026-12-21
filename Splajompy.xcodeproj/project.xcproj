@@ -62,6 +62,7 @@
             "Info.plist",
             "Splajompy.xctestplan",
             "Tests/GreatestRemainderQuotaTests.swift",
+            "Tests/PostCacheTests.swift",
             "Tests/SessionHistoryServiceTests.swift",
           ],
           "platforms": {
@@ -87,6 +88,7 @@
           "inclusions": [
             "Comments/CommentViewModelTests.swift",
             "Tests/GreatestRemainderQuotaTests.swift",
+            "Tests/PostCacheTests.swift",
             "Tests/SessionHistoryServiceTests.swift",
           ],
         },
@@ -195,7 +197,7 @@
           "@executable_path/Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "15.6",
-        "MARKETING_VERSION": "1.13.4",
+        "MARKETING_VERSION": "1.13.5",
         "PRODUCT_BUNDLE_IDENTIFIER[config=Debug]": "splajompy.com.Splajompy.devW",
         "PRODUCT_BUNDLE_IDENTIFIER[config=Release]": "splajompy.com.Splajompy",
         "PRODUCT_NAME": "$(TARGET_NAME)",

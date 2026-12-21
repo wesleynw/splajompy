@@ -24,7 +24,7 @@ struct SplashScreenView: View {
           isLoginViewPresenting = true
         } label: {
           Text("Log In")
-            .font(SFont.sized(to: .title3, weight: .prominent))
+            .font(SFont.sized(to: .headline, weight: .prominent))
             .frame(maxWidth: .infinity)
         }
         .modify {
@@ -42,7 +42,7 @@ struct SplashScreenView: View {
           isRegisterViewPresenting = true
         } label: {
           Text("Sign Up")
-            .font(SFont.sized(to: .title3, weight: .prominent))
+            .font(SFont.sized(to: .headline, weight: .prominent))
             .frame(maxWidth: .infinity)
         }
         .modify {

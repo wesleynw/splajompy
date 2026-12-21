@@ -33,7 +33,7 @@ extension CommentsContainerView {
     private(set) var isSubmitting: Bool = false
     var showError: Bool = false
     var errorMessage: String?
-    var postManager: PostStore
+    private let postCache: PostCache
 
     var pendingScrollCommentId: Int?
 
@@ -59,11 +59,11 @@ extension CommentsContainerView {
     init(
       postId: Int,
       service: CommentServiceProtocol = CommentService(),
-      postManager: PostStore
+      postCache: PostCache = .shared
     ) {
       self.postId = postId
       self.service = service
-      self.postManager = postManager
+      self.postCache = postCache
     }
 
     func loadComments(useLoadingState: Bool = true) async {
@@ -80,10 +80,7 @@ extension CommentsContainerView {
           + fetchedComments.reduce(0) { $0 + ($1.children?.count ?? 0) }
 
         state = .loaded(sortComments(fetchedComments))
-        postManager.updatePost(
-          id: postId,
-          updates: { post in post.commentCount = commentTotal }
-        )
+        postCache.post(id: postId)?.commentCount = commentTotal
       case .failure(let error):
         state = .failed(error)
       }
@@ -211,9 +208,7 @@ extension CommentsContainerView {
         addCommentToList(newComment)
         resetInputState()
 
-        postManager.updatePost(id: postId) { post in
-          post.commentCount += 1
-        }
+        postCache.post(id: postId)?.commentCount += 1
 
         return true
       case .failure(let error):
@@ -256,9 +251,7 @@ extension CommentsContainerView {
         state = .loaded(updatedComments)
       }
 
-      postManager.updatePost(id: postId) { post in
-        post.commentCount -= 1
-      }
+      postCache.post(id: postId)?.commentCount -= 1
 
       let result = await service.deleteComment(commentId: comment.commentId)
 
@@ -267,9 +260,7 @@ extension CommentsContainerView {
           state = .loaded(originalComments)
         }
 
-        postManager.updatePost(id: postId) { post in
-          post.commentCount += 1
-        }
+        postCache.post(id: postId)?.commentCount += 1
       }
     }
 
@@ -286,7 +277,17 @@ extension CommentsContainerView {
     }
 
     func stageCommentReply(to comment: DetailedComment) {
-      respondingToComment = comment
+      guard case .loaded(let currentComments) = state else { return }
+
+      if let parentId = comment.parentCommentId,
+        let index = currentComments.firstIndex(where: {
+          $0.commentId == parentId
+        })
+      {
+        self.respondingToComment = currentComments[index]
+      } else {
+        respondingToComment = comment
+      }
     }
 
     func unstageCommentReply() {

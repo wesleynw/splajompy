@@ -18,6 +18,17 @@ public struct APIErrorMessage: Error, LocalizedError {
   }
 }
 
+public enum APIError: Error, Equatable {
+  case unauthenticated
+  case unauthorized
+  case unavailable
+  case notFound
+  case httpError(statusCode: Int, message: String?)
+  case serverError(statusCode: Int)
+  case decodingFailed
+  case invalidData
+}
+
 extension Foundation.Notification.Name {
   static let userNeedsAppUpgrade = Foundation.Notification.Name(
     "user_needs_app_upgrade"
@@ -61,7 +72,7 @@ public struct APIService {
 
     if requiresAuth {
       guard let token = await AuthManager.shared.getAuthToken() else {
-        throw APIErrorMessage(message: "Not authenticated")
+        throw APIError.unauthenticated
       }
       request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     }
@@ -148,20 +159,23 @@ public struct APIService {
       if httpResponse.statusCode == 401 {
         span.status = .error(description: "Unauthorized")
         await AuthManager.shared.signOut(reason: "401_\(endpoint)")
-        return .failure(
-          APIErrorMessage(message: "Session expired. Please sign in again.")
-        )
+        return .failure(APIError.unauthorized)
+      } else if httpResponse.statusCode == 404 {
+        span.status = .error(description: "Not found")
+        return .failure(APIError.notFound)
       }
       if httpResponse.statusCode == 503 || httpResponse.statusCode == 504 {
         span.status = .error(description: "Service unavailable")
         return .failure(
-          APIErrorMessage(message: "Service unavailable.")
+          APIError.unavailable
         )
       }
 
       if 500...599 ~= httpResponse.statusCode {
         span.status = .error(description: "internal server error")
-        return .failure(APIErrorMessage(message: "Internal Server Error"))
+        return .failure(
+          APIError.serverError(statusCode: httpResponse.statusCode)
+        )
       }
 
       let message =
@@ -170,7 +184,9 @@ public struct APIService {
           from: data
         ))?.error
       return .failure(
-        APIErrorMessage(message: message ?? httpResponse.statusCode.description)
+        APIErrorMessage(
+          message: message ?? httpResponse.statusCode.description,
+        )
       )
     } catch {
       print("API call error: \(error)")

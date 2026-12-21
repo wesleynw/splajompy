@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct PostActionMenu<MenuLabel: View>: View {
-  let post: ObservablePost?
+  let post: Post
   var showAuthor: Bool
-  var onPostDeleted: () -> Void
+  var onPostDeleted: (() -> Void)?
   var onPostPinned: (() -> Void)?
   var onPostUnpinned: (() -> Void)?
   @ViewBuilder var label: () -> MenuLabel
@@ -12,10 +12,11 @@ struct PostActionMenu<MenuLabel: View>: View {
   @State private var showReportAlert = false
   @State private var showDeleteConfirmation = false
   @Environment(AuthManager.self) private var authManager
+  @Environment(PostCache.self) private var postCache
 
   var body: some View {
     Menu {
-      if let post, let currentUser = authManager.currentUser {
+      if let currentUser = authManager.currentUser {
         if currentUser.userId == post.user.userId {
           if !showAuthor {
             if post.isPinned {
@@ -51,7 +52,7 @@ struct PostActionMenu<MenuLabel: View>: View {
               Task {
                 isReporting = true
                 let _ = await PostService().reportPost(
-                  postId: post.post.postId
+                  postId: post.id
                 )
                 isReporting = false
                 showReportAlert = true
@@ -75,7 +76,6 @@ struct PostActionMenu<MenuLabel: View>: View {
     } label: {
       label()
     }
-    .disabled(post == nil)
     .alert("Post Reported", isPresented: $showReportAlert) {
       Button("OK") {}
     } message: {
@@ -86,7 +86,11 @@ struct PostActionMenu<MenuLabel: View>: View {
       isPresented: $showDeleteConfirmation,
     ) {
       Button("Delete", role: .destructive) {
-        onPostDeleted()
+        Task {
+          if await postCache.delete(post) {
+            onPostDeleted?()
+          }
+        }
       }
       Button("Cancel", role: .cancel) {}
     }

@@ -2,35 +2,25 @@ import SwiftUI
 
 struct CommentsSheetView: View {
   var postId: Int
-  var postManager: PostStore
 
   @State private var viewModel: CommentsContainerView.ViewModel
   @Environment(\.dismiss) private var dismiss
 
   @Namespace private var replyNamespace
 
-  init(
-    postId: Int,
-    postManager: PostStore,
-  ) {
+  init(postId: Int) {
     self.postId = postId
     _viewModel = State(
-      wrappedValue: CommentsContainerView.ViewModel(
-        postId: postId,
-        postManager: postManager
-      )
+      wrappedValue: CommentsContainerView.ViewModel(postId: postId)
     )
-    self.postManager = postManager
   }
 
   init(
     postId: Int,
-    postManager: PostStore,
     viewModel: CommentsContainerView.ViewModel,
   ) {
     self.postId = postId
     _viewModel = State(wrappedValue: viewModel)
-    self.postManager = postManager
   }
 
   var body: some View {
@@ -54,7 +44,7 @@ struct CommentsSheetView: View {
                   onDelete: { comment in
                     Task { await viewModel.deleteComment(comment) }
                   },
-                  onCommentReply: {
+                  onCommentReply: { comment in
                     withAnimation {
                       viewModel.stageCommentReply(to: comment)
                     }
@@ -158,15 +148,11 @@ struct CommentsSheetView: View {
 #Preview {
   let mockViewModel = CommentsContainerView.ViewModel(
     postId: 1,
-    service: MockCommentService(),
-    postManager: PostStore()
+    service: MockCommentService()
   )
-
-  let postManager = PostStore()
 
   CommentsSheetView(
     postId: 1,
-    postManager: postManager,
     viewModel: mockViewModel
   )
   .environment(AuthManager())
@@ -175,15 +161,11 @@ struct CommentsSheetView: View {
 #Preview("Loading") {
   let mockViewModel = CommentsContainerView.ViewModel(
     postId: 1,
-    service: MockCommentService_Loading(),
-    postManager: PostStore()
+    service: MockCommentService_Loading()
   )
-
-  let postManager = PostStore()
 
   CommentsSheetView(
     postId: 1,
-    postManager: postManager,
     viewModel: mockViewModel
   )
   .environment(AuthManager())
@@ -192,15 +174,11 @@ struct CommentsSheetView: View {
 #Preview("No Comments") {
   let mockViewModel = CommentsContainerView.ViewModel(
     postId: 1,
-    service: MockCommentService_Empty(),
-    postManager: PostStore()
+    service: MockCommentService_Empty()
   )
-
-  let postManager = PostStore()
 
   CommentsSheetView(
     postId: 1,
-    postManager: postManager,
     viewModel: mockViewModel
   )
   .environment(AuthManager())
@@ -211,15 +189,11 @@ struct CommentsSheetView: View {
 
   let mockViewModel = CommentsContainerView.ViewModel(
     postId: 1,
-    service: MockCommentService_Error(),
-    postManager: PostStore()
+    service: MockCommentService_Error()
   )
-
-  let postManager = PostStore()
 
   CommentsContainerView(
     postId: 1,
-    postManager: postManager,
     viewModel: mockViewModel,
     replyNamespace: namespace,
   )

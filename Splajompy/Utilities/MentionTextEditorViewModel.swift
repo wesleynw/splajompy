@@ -13,7 +13,7 @@ extension MentionTextEditor {
     var isShowingSuggestions = false
     var isLoading = false
 
-    private var service: ProfileServiceProtocol = ProfileService()
+    private var service: UserStoreProtocol = UserStore()
     private var fetchTask: Task<Void, Never>?
     private var debounceTask: Task<Void, Never>?
 

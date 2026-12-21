@@ -180,7 +180,7 @@ struct UserListView: View {
 
   @ViewBuilder
   private func userList(
-    users: [DetailedUser]
+    users: [UserDTO]
   )
     -> some View
   {
@@ -196,7 +196,7 @@ struct UserListView: View {
         }
       )
       .onAppear {
-        if user.userId == users.last?.userId {
+        if user.id == users.last?.id {
           Task {
             await viewModel.loadUsers()
           }
@@ -218,17 +218,17 @@ struct UserListView: View {
 }
 
 struct UserRowView: View {
-  let user: DetailedUser
+  let user: UserDTO
   let variant: UserListVariantEnum
-  let onFollowToggle: (DetailedUser) async -> Void
-  let onRemove: (DetailedUser) async -> Void
+  let onFollowToggle: (UserDTO) async -> Void
+  let onRemove: (UserDTO) async -> Void
   @State private var isLoading = false
 
   init(
-    user: DetailedUser,
+    user: UserDTO,
     variant: UserListVariantEnum,
-    onFollowToggle: @escaping (DetailedUser) async -> Void,
-    onRemove: @escaping (DetailedUser) async -> Void
+    onFollowToggle: @escaping (UserDTO) async -> Void,
+    onRemove: @escaping (UserDTO) async -> Void
   ) {
     self.user = user
     self.variant = variant
@@ -238,12 +238,15 @@ struct UserRowView: View {
 
   var body: some View {
     HStack(spacing: 8) {
-      ProfileDisplayNameView(user: user, alignVertically: false)
+      ProfileDisplayNameView(
+        user: PublicUser(from: user),
+        alignVertically: false
+      )
       Spacer()
       if variant == .friends {
         removeButton
       } else if variant != .notification {
-        FollowButtonView(
+        InlineFollowButtonView(
           isLoading: $isLoading,
           user: user,
           onFollowToggle: onFollowToggle
@@ -255,7 +258,7 @@ struct UserRowView: View {
     // TODO: this is bad, doesn't allow tapping actual text. why did i even do this in the first place?
     .background(
       NavigationLink(
-        value: Route.profile(id: String(user.userId), username: user.username)
+        value: Route.profile(id: String(user.id), username: user.username)
       ) {
         Color.clear
           .contentShape(Rectangle())

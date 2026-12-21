@@ -1,7 +1,7 @@
 import Foundation
 
 final class MockPostStore: @unchecked Sendable {
-  var posts: [Int: DetailedPost]
+  var posts: [Int: PostDTO]
   var deletedPostIds: Set<Int> = []
   var pinnedPostId: Int? = nil
 
@@ -9,8 +9,8 @@ final class MockPostStore: @unchecked Sendable {
     let baseDate = Date()
 
     self.posts = [
-      0: DetailedPost(
-        post: Post(
+      0: PostDTO(
+        post: BasicPost(
           postId: 0,
           userId: 151,
           text:
@@ -37,8 +37,8 @@ final class MockPostStore: @unchecked Sendable {
         isPinned: false
       ),
 
-      4423: DetailedPost(
-        post: Post(
+      4423: PostDTO(
+        post: BasicPost(
           postId: 4423,
           userId: 179,
           text:
@@ -65,8 +65,8 @@ final class MockPostStore: @unchecked Sendable {
         isPinned: false
       ),
 
-      4107: DetailedPost(
-        post: Post(
+      4107: PostDTO(
+        post: BasicPost(
           postId: 4107,
           userId: 231,
           text: "Chickpeas.",
@@ -100,8 +100,8 @@ final class MockPostStore: @unchecked Sendable {
         isPinned: false
       ),
 
-      4705: DetailedPost(
-        post: Post(
+      4705: PostDTO(
+        post: BasicPost(
           postId: 4705,
           userId: 6,
           text: "oh my god they finally fixed it",
@@ -136,8 +136,8 @@ final class MockPostStore: @unchecked Sendable {
         isPinned: false
       ),
 
-      4570: DetailedPost(
-        post: Post(
+      4570: PostDTO(
+        post: BasicPost(
           postId: 4570,
           userId: 6,
           text:
@@ -164,8 +164,8 @@ final class MockPostStore: @unchecked Sendable {
         isPinned: false
       ),
 
-      2003: DetailedPost(
-        post: Post(
+      2003: PostDTO(
+        post: BasicPost(
           postId: 2003,
           userId: 1,
           text: "@sophie you up rn? need to show you something wild",
@@ -190,8 +190,8 @@ final class MockPostStore: @unchecked Sendable {
         isPinned: false
       ),
 
-      2004: DetailedPost(
-        post: Post(
+      2004: PostDTO(
+        post: BasicPost(
           postId: 2004,
           userId: 15,
           text:
@@ -226,8 +226,8 @@ final class MockPostStore: @unchecked Sendable {
         isPinned: false
       ),
 
-      2005: DetailedPost(
-        post: Post(
+      2005: PostDTO(
+        post: BasicPost(
           postId: 2005,
           userId: 30,
           text:
@@ -253,8 +253,8 @@ final class MockPostStore: @unchecked Sendable {
         isPinned: false
       ),
 
-      2006: DetailedPost(
-        post: Post(
+      2006: PostDTO(
+        post: BasicPost(
           postId: 2006,
           userId: 120,
           text:
@@ -278,8 +278,8 @@ final class MockPostStore: @unchecked Sendable {
         isPinned: false
       ),
 
-      2007: DetailedPost(
-        post: Post(
+      2007: PostDTO(
+        post: BasicPost(
           postId: 2007,
           userId: 25,
           text:
@@ -305,14 +305,14 @@ final class MockPostStore: @unchecked Sendable {
     ]
   }
 
-  func getPostsByUserId(_ userId: Int) -> [DetailedPost] {
+  func getPostsByUserId(_ userId: Int) -> [PostDTO] {
     return posts.values.filter {
       $0.user.userId == userId && !deletedPostIds.contains($0.post.postId)
     }
     .sorted { $0.post.createdAt > $1.post.createdAt }
   }
 
-  func getAllPosts() -> [DetailedPost] {
+  func getAllPosts() -> [PostDTO] {
     return posts.values.filter { !deletedPostIds.contains($0.post.postId) }
       .sorted { $0.post.createdAt > $1.post.createdAt }
   }
@@ -321,7 +321,7 @@ final class MockPostStore: @unchecked Sendable {
 struct MockPostService: PostServiceProtocol {
   private let store = MockPostStore()
 
-  func getPostById(postId: Int) async -> Result<DetailedPost, Error> {
+  func getPostById(postId: Int) async -> Result<PostDTO, Error> {
     try? await Task.sleep(nanoseconds: 300_000_000)
 
     if store.deletedPostIds.contains(postId) {
@@ -340,10 +340,10 @@ struct MockPostService: PostServiceProtocol {
     userId: Int? = nil,
     beforeTimestamp: Date?,
     limit: Int
-  ) async -> Result<[DetailedPost], Error> {
+  ) async -> Result<[PostDTO], Error> {
     try? await Task.sleep(nanoseconds: 500_000_000)
 
-    let allPosts: [DetailedPost]
+    let allPosts: [PostDTO]
 
     switch feedType {
     case .all:
@@ -365,7 +365,7 @@ struct MockPostService: PostServiceProtocol {
     let sortedPosts = allPosts.sorted { $0.post.createdAt > $1.post.createdAt }
 
     // Filter by timestamp if provided
-    let filteredPosts: [DetailedPost]
+    let filteredPosts: [PostDTO]
     if let beforeTimestamp = beforeTimestamp {
       filteredPosts = sortedPosts.filter { $0.post.createdAt < beforeTimestamp }
     } else {

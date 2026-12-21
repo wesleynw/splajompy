@@ -126,7 +126,6 @@ struct NewPostView: View {
                 Text("Cancel")
                   .font(SFont.sized(to: .body, weight: .prominent))
               }
-              .controlSize(.large)
               .buttonStyle(.glass)
               .disabled(viewModel.isLoading)
             #endif
@@ -143,16 +142,30 @@ struct NewPostView: View {
         }
 
         ToolbarItem(placement: .confirmationAction) {
-          if #available(iOS 26, macOS 26, *) {
-            Button(action: submitPostAction) {
-              if viewModel.isLoading {
-                ProgressView()
-              } else {
+          if #available(anyAppleOS 26, *) {
+            Button {
+              submitPostAction()
+            } label: {
+              #if os(iOS)
+                if viewModel.isLoading {
+                  ProgressView()
+                } else {
+                  Label("Post", systemImage: "arrow.up")
+                    .labelStyle(.iconOnly)
+                }
+              #else
                 Label("Post", systemImage: "arrow.up")
                   .font(SFont.sized(to: .body, weight: .prominent))
-              }
+                  .labelStyle(.titleOnly)
+                  .opacity(viewModel.isLoading ? 0 : 1)
+                  .overlay {
+                    ProgressView()
+                      .tint(.primary)
+                      .opacity(viewModel.isLoading ? 1 : 0)
+                      .controlSize(.small)
+                  }
+              #endif
             }
-            .controlSize(.large)
             .buttonStyle(.glassProminent)
             .disabled(isPostButtonDisabled)
           } else {

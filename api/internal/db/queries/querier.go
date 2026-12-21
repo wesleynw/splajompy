@@ -99,7 +99,8 @@ type Querier interface {
 	MarkNotificationAsReadById(ctx context.Context, notificationID int) error
 	MuteUser(ctx context.Context, arg MuteUserParams) error
 	PinPost(ctx context.Context, arg PinPostParams) error
-	RemoveLike(ctx context.Context, arg RemoveLikeParams) error
+	RemoveCommentLike(ctx context.Context, arg RemoveCommentLikeParams) error
+	RemovePostLike(ctx context.Context, arg RemovePostLikeParams) error
 	RemoveUserRelationship(ctx context.Context, arg RemoveUserRelationshipParams) error
 	SelectEmailVerificationRequestForEmail(ctx context.Context, email string) (EmailVerifyRequest, error)
 	UnblockUser(ctx context.Context, arg UnblockUserParams) error

@@ -1,9 +1,9 @@
 import SwiftUI
 
-struct FollowButtonView: View {
+struct InlineFollowButtonView: View {
   @Binding var isLoading: Bool
-  var user: DetailedUser
-  let onFollowToggle: (DetailedUser) async -> Void
+  var user: UserDTO
+  let onFollowToggle: (UserDTO) async -> Void
 
   var body: some View {
     Button(action: {
@@ -38,7 +38,7 @@ struct FollowButtonView: View {
 #Preview {
   @Previewable @State var isLoading: Bool = false
 
-  FollowButtonView(
+  InlineFollowButtonView(
     isLoading: .constant(false),
     user: Mocks.testUser1,
     onFollowToggle: { _ in }

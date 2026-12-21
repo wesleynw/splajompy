@@ -2,9 +2,9 @@ import PostHog
 import SwiftUI
 
 struct RequestSupportView: View {
-  private let profileService: ProfileServiceProtocol
+  private let profileService: UserStoreProtocol
 
-  init(profileService: ProfileServiceProtocol = ProfileService()) {
+  init(profileService: UserStoreProtocol = UserStore()) {
     self.profileService = profileService
   }
 

@@ -10,9 +10,9 @@ enum StatisticsState {
 extension StatisticsView {
   @MainActor @Observable class ViewModel {
     var state: StatisticsState = .idle
-    let profileService: ProfileServiceProtocol
+    let profileService: UserStoreProtocol
 
-    init(profileService: ProfileServiceProtocol = ProfileService()) {
+    init(profileService: UserStoreProtocol = UserStore()) {
       self.profileService = profileService
     }
 
