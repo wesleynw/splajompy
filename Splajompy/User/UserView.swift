@@ -76,7 +76,7 @@ struct UserView: View {
       placement: .leading,
       font: isProfileTab
         ? SFont.title : SFont.sized(to: .headline, weight: .prominent),
-      isVisible: isNameScrolledAway
+      isVisible: isNameScrolledAway || isProfileTab
     )
     .toolbar {
       if !isProfileSelf {
