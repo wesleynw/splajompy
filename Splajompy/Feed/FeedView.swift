@@ -248,7 +248,6 @@ struct FeedView: View {
           viewModel.handlePostAppear(for: post, at: index)
         }
         .geometryGroup()
-        .transition(.opacity.combined(with: .scale(scale: 0.95)))
         #if os(macOS)
           .frame(maxWidth: 600)
         #endif

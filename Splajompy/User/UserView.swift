@@ -11,6 +11,7 @@ struct UserView: View {
 
   @State private var isPresentingProfileEditor: Bool = false
   @State private var error: String?
+  @State private var isNameScrolledAway: Bool = false
 
   @State private var viewModel: ViewModel
   @Environment(AuthManager.self) private var authManager
@@ -75,6 +76,7 @@ struct UserView: View {
       placement: .leading,
       font: isProfileTab
         ? SFont.title : SFont.sized(to: .headline, weight: .prominent),
+      isVisible: isNameScrolledAway
     )
     .toolbar {
       if !isProfileSelf {
@@ -125,31 +127,33 @@ struct UserView: View {
   )
     -> some View
   {
-    LazyVStack(spacing: 0) {
+    VStack(spacing: 0) {
       profileHeader(user: user)
 
-      switch feedState {
-      case .idle, .loading, .caughtUp:
-        ProgressView()
-          .padding(.top)
-      case .loaded:
-        if viewModel.posts.isEmpty {
-          if viewModel.canLoadMorePosts {
-            ProgressView()
-              .padding(.top)
-              .onAppear { viewModel.loadMorePosts() }
+      LazyVStack(spacing: 0) {
+        switch feedState {
+        case .idle, .loading, .caughtUp:
+          ProgressView()
+            .padding(.top)
+        case .loaded:
+          if viewModel.posts.isEmpty {
+            if viewModel.canLoadMorePosts {
+              ProgressView()
+                .padding(.top)
+                .onAppear { viewModel.loadMorePosts() }
+            } else {
+              emptyMessage
+            }
           } else {
-            emptyMessage
+            postsContent(posts: viewModel.posts, scrollProxy: proxy)
           }
-        } else {
-          postsContent(posts: viewModel.posts, scrollProxy: proxy)
+        case .failed(let error):
+          ErrorScreen(
+            errorString: error.localizedDescription,
+            source: "UserView",
+            onRetry: { await viewModel.loadPosts(reset: true) }
+          )
         }
-      case .failed(let error):
-        ErrorScreen(
-          errorString: error.localizedDescription,
-          source: "UserView",
-          onRetry: { await viewModel.loadPosts(reset: true) }
-        )
       }
     }
     .animation(.default, value: viewModel.posts.map(\.id))
@@ -186,7 +190,6 @@ struct UserView: View {
       )
       .id(post.id)
       .geometryGroup()
-      .transition(.opacity.combined(with: .scale(scale: 0.95)))
       .onAppear {
         viewModel.handlePostAppear(at: index, totalCount: posts.count)
       }
@@ -204,7 +207,17 @@ struct UserView: View {
 
   private func profileHeader(user: User) -> some View {
     VStack(alignment: .leading, spacing: 16) {
-      ProfileDisplayNameView(user: user, largeTitle: true, showUsername: false)
+      ProfileDisplayNameView(
+        user: user,
+        largeTitle: true,
+        showUsername: !isProfileTab
+      )
+      .minimumScaleFactor(0.7)
+      .onGeometryChange(for: Bool.self) {
+        $0.frame(in: .scrollView).maxY < 0
+      } action: {
+        isNameScrolledAway = $0
+      }
 
       if !user.bio.isEmpty {
         Text(.init(user.bio))

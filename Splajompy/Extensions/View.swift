@@ -19,8 +19,16 @@ extension View {
       #else
         SFont.sized(to: .body, weight: .prominent)
       #endif
-    }()
+    }(),
+    isVisible: Bool = true
   ) -> some View {
-    modifier(PageTitle(title: title, placement: placement, font: font))
+    modifier(
+      PageTitle(
+        title: title,
+        placement: placement,
+        font: font,
+        isVisible: isVisible
+      )
+    )
   }
 }
